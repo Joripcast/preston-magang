@@ -1,0 +1,278 @@
+openapi: 3.0.3
+info:
+  title: PRESTON MVP v1 REST API
+  version: 1.0.0
+  description: >
+    REST API-First backend for PRESTON (PT Global Service Indonesia).
+    Uses JWT authentication and standardized JSON envelopes as Single Source of Truth.
+
+servers:
+  - url: /api/v1
+    description: Next.js App Router API v1
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    StandardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          nullable: true
+        error:
+          type: object
+          nullable: true
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              nullable: true
+        meta:
+          type: object
+          nullable: true
+
+    CandidateInput:
+      type: object
+      required:
+        - full_name
+        - email
+        - identity_number
+        - identity_type
+        - phone
+        - division
+        - mentor_id
+        - track_id
+        - start_date
+        - end_date
+        - compensation_amount
+        - working_hours
+      properties:
+        full_name: { type: string }
+        email: { type: string, format: email }
+        identity_number: { type: string }
+        identity_type: { type: string, enum: [NIK, NIM] }
+        phone: { type: string }
+        division: { type: string }
+        mentor_id: { type: string, format: uuid }
+        track_id: { type: string, format: uuid }
+        start_date: { type: string, format: date }
+        end_date: { type: string, format: date }
+        compensation_amount: { type: number, minimum: 0 }
+        working_hours: { type: string }
+
+    InterviewDecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [DITERIMA, DITOLAK] }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        notes: { type: string }
+
+    ApprovalActionInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [APPROVE, REJECT] }
+        notes:
+          type: string
+          description: Mandatory when action is REJECT
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT (Bearer + HttpOnly cookie)
+      security: []
+      responses:
+        "200": { description: Authenticated }
+        "401": { description: Invalid credentials }
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user profile & role
+      responses:
+        "200": { description: Current user }
+
+  /candidates:
+    get:
+      summary: List candidates (HRD, HR_MANAGER, ADMIN)
+      responses:
+        "200": { description: Candidate list }
+    post:
+      summary: Single Data Entry — create candidate + initial C1 interview record (HRD)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CandidateInput" }
+      responses:
+        "201": { description: Candidate and C1 created }
+        "400": { description: Validation error }
+
+  /interviews/{id}/decision:
+    patch:
+      summary: Set C1 interview decision DITERIMA/DITOLAK (HRD). Auto-provisions INTERN user on DITERIMA and emits INTERVIEW_DECIDED.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterviewDecisionInput" }
+      responses:
+        "200": { description: Decision recorded }
+        "409": { description: Decision already finalized }
+
+  /offering-letters:
+    post:
+      summary: Generate SO1 draft from C1 (requires C1.decision === DITERIMA) (HRD)
+      responses:
+        "201": { description: SO1 draft created }
+        "422": { description: Gatekeeper blocked — candidate not DITERIMA }
+
+  /offering-letters/{id}:
+    get:
+      summary: Get SO1 detail (HRD, HR_MANAGER, ADMIN, or owning INTERN)
+      responses:
+        "200": { description: Offering letter detail }
+    patch:
+      summary: Update SO1 draft or REVISION_NEEDED (HRD). Blocked with 403/409 if is_locked=true.
+      responses:
+        "200": { description: Updated }
+        "403": { description: Forbidden — role not permitted }
+        "409": { description: Conflict — document is LOCKED and immutable }
+
+  /offering-letters/{id}/submit:
+    post:
+      summary: Submit SO1 for HR_MANAGER approval (HRD)
+      responses:
+        "200": { description: Transitioned to PENDING_APPROVAL }
+
+  /offering-letters/{id}/review:
+    post:
+      summary: Approve (triggers LOCKED + PDF generation) or Reject with mandatory notes (HR_MANAGER)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalActionInput" }
+      responses:
+        "200": { description: Reviewed }
+        "400": { description: Rejection notes required }
+
+  /offering-letters/{id}/pdf:
+    get:
+      summary: Stream generated SO1 PDF via active StorageAdapter
+      responses:
+        "200": { description: PDF binary stream }
+
+  /offering-letters/{id}/signature:
+    post:
+      summary: Upload signed SO1 PDF (<=10MB, PDF header/MIME validated) (HRD or owning INTERN)
+      responses:
+        "200": { description: Transitioned to SIGNED (HRD) or PENDING_SIGNATURE_VERIFICATION (INTERN) }
+        "400": { description: Invalid PDF or exceeds 10MB }
+        "409": { description: Document not in LOCKED state }
+
+  /offering-letters/{id}/signature/verify:
+    post:
+      summary: Confirm INTERN-uploaded SO1 signature -> SIGNED (HRD)
+      responses:
+        "200": { description: SO1 marked SIGNED }
+
+  /contracts:
+    post:
+      summary: Generate PKWT/KONTRAK draft from SO1 (requires SO1.status === SIGNED) (HRD)
+      responses:
+        "201": { description: Contract draft created }
+        "422": { description: Gatekeeper blocked — SO1 not SIGNED }
+
+  /contracts/{id}:
+    get:
+      summary: Get Contract detail (HRD, HR_MANAGER, ADMIN, owning INTERN, or assigned MENTOR)
+      responses:
+        "200": { description: Contract detail }
+    patch:
+      summary: Update Contract draft or REVISION_NEEDED (HRD). Blocked with 403/409 if is_locked=true.
+      responses:
+        "200": { description: Updated }
+        "403": { description: Forbidden }
+        "409": { description: Conflict — document is LOCKED and immutable }
+
+  /contracts/{id}/submit:
+    post:
+      summary: Submit Contract for HR_MANAGER approval (HRD)
+      responses:
+        "200": { description: Transitioned to PENDING_APPROVAL }
+
+  /contracts/{id}/review:
+    post:
+      summary: Approve (triggers LOCKED + PDF generation) or Reject with mandatory notes (HR_MANAGER)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalActionInput" }
+      responses:
+        "200": { description: Reviewed }
+
+  /contracts/{id}/pdf:
+    get:
+      summary: Stream generated Contract PDF via active StorageAdapter
+      responses:
+        "200": { description: PDF binary stream }
+
+  /contracts/{id}/signature:
+    post:
+      summary: Upload signed Contract PDF (<=10MB, PDF header/MIME validated) (HRD or owning INTERN)
+      responses:
+        "200": { description: Transitioned to SIGNED or PENDING_SIGNATURE_VERIFICATION }
+
+  /contracts/{id}/signature/verify:
+    post:
+      summary: Confirm INTERN-uploaded Contract signature -> SIGNED & activates intern (HRD)
+      responses:
+        "200": { description: Contract marked SIGNED }
+
+  /analytics/summary:
+    get:
+      summary: HRD & HR_MANAGER analytics (OL issued, interview-to-hire ratio, SLA, active & expiring contracts)
+      responses:
+        "200": { description: Analytics summary }
+        "403": { description: Forbidden for INTERN/MENTOR }
+
+  /interns:
+    get:
+      summary: List interns (HRD, HR_MANAGER, or scoped to assigned MENTOR)
+      responses:
+        "200": { description: Intern list }
+
+  /interns/{id}/archive-url:
+    patch:
+      summary: Set optional final_archive_url on completed intern profile (HRD, MENTOR)
+      responses:
+        "200": { description: Updated }
+
+  /admin/users:
+    get: { summary: List users (ADMIN) }
+    post: { summary: Create user (ADMIN) }
+
+  /admin/tracks:
+    get: { summary: List program_tracks (ADMIN, HRD) }
+    patch: { summary: Update program_tracks compliance_rules (ADMIN) }
+
+  /admin/audit-events:
+    get: { summary: Inspect audit_events outbox & storage adapter status (ADMIN) }

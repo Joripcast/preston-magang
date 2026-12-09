@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: PRESTON Kanban & Task Management API (002)
+  version: 1.0.0
+  description: >
+    Decoupled Task & Kanban ("Oper Balok") REST API endpoints under /api/tasks/*.
+    Uses JWT Bearer/Cookie auth and standardized PRESTON JSON envelopes.
+
+servers:
+  - url: /api
+    description: Next.js App Router API
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TaskCreateInput:
+      type: object
+      required: [title, internId]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 255 }
+        description: { type: string, nullable: true }
+        internId: { type: string, format: uuid }
+        status: { type: string, enum: [BACKLOG, TODO, IN_PROGRESS, IN_REVIEW, DONE] }
+        priority: { type: string, enum: [LOW, MEDIUM, HIGH, URGENT] }
+        category: { type: string, maxLength: 80 }
+        colorHex: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        dueDate: { type: string, format: date-time, nullable: true }
+        estimatedHours: { type: number, minimum: 0, nullable: true }
+        actualHours: { type: number, minimum: 0, nullable: true }
+
+    TaskValidateInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [APPROVE, REJECT] }
+        rejectionNotes:
+          type: string
+          description: Mandatory when action is REJECT
+
+paths:
+  /tasks:
+    get:
+      summary: List tasks scoped by RBAC with search, filter (internId, mentorId, division, priority, isAdHoc, status), and sort (dueDate, createdAt, priority)
+      responses:
+        "200": { description: Task list + workload summary }
+    post:
+      summary: Create a standard task (HRD, HR_MANAGER, MENTOR) or ad-hoc request (EMPLOYEE -> PENDING_VALIDATION)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskCreateInput" }
+      responses:
+        "201": { description: Task created and audit event emitted }
+        "400": { description: Validation error (e.g., invalid #RRGGBB HEX) }
+        "403": { description: Forbidden for INTERN or unassigned MENTOR }
+
+  /tasks/{id}:
+    get:
+      summary: Get task detail including ad-hoc approval metadata and audit_events timeline
+      responses:
+        "200": { description: Task detail + audit timeline }
+        "403": { description: Forbidden }
+        "404": { description: Not found }
+    patch:
+      summary: Update task fields or transition status (enforces PENDING_VALIDATION gatekeeper & role permissions)
+      responses:
+        "200": { description: Task updated }
+        "403": { description: Forbidden }
+        "422": { description: Gatekeeper blocked — ad-hoc task requires MENTOR validation }
+    delete:
+      summary: Delete task (HRD, HR_MANAGER, or assigned MENTOR; blocked for INTERN/EMPLOYEE)
+      responses:
+        "200": { description: Task deleted }
+        "403": { description: Forbidden }
+
+  /tasks/{id}/validate:
+    post:
+      summary: Assigned MENTOR approves (PENDING_VALIDATION -> TODO) or rejects (PENDING_VALIDATION -> REJECTED with mandatory rejectionNotes)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TaskValidateInput" }
+      responses:
+        "200": { description: Ad-hoc task validated or rejected }
+        "400": { description: Rejection notes required }
+        "403": { description: Only assigned MENTOR may validate }
+        "409": { description: Task is not in PENDING_VALIDATION }
+
+  /tasks/workload:
+    get:
+      summary: Workload distribution summary across mentors and interns (HRD, HR_MANAGER, ADMIN)
+      responses:
+        "200": { description: Workload summary }
+        "403": { description: Forbidden }
+
+  /tasks/export/pdf:
+    get:
+      summary: Export intern Kanban activity report as PDF via @react-pdf/renderer
+      parameters:
+        - in: query
+          name: internId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: PDF binary stream }

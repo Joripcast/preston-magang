@@ -1,0 +1,349 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  HRD
+  HR_MANAGER
+  MENTOR
+  INTERN
+  EMPLOYEE
+  ADMIN
+}
+
+enum TaskStatus {
+  PENDING_VALIDATION
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+  REJECTED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum InterviewDecision {
+  PENDING
+  DITERIMA
+  DITOLAK
+}
+
+enum DocumentStatus {
+  DRAFT
+  PENDING_APPROVAL
+  REVISION_NEEDED
+  APPROVED
+  LOCKED
+  PENDING_SIGNATURE_VERIFICATION
+  SIGNED
+}
+
+enum StorageProvider {
+  LOCAL
+  SHAREPOINT
+}
+
+enum SignatureProvider {
+  MANUAL
+  PRIVY
+}
+
+enum TrackCode {
+  GSI_REGULER
+  MBKM
+  KEMNAKER
+}
+
+enum AuditEventType {
+  INTERVIEW_DECIDED
+  OL_ISSUED
+  OL_APPROVED
+  OL_LOCKED
+  OL_SIGNED
+  CONTRACT_ISSUED
+  CONTRACT_APPROVED
+  CONTRACT_LOCKED
+  CONTRACT_SIGNED
+  SIGNATURE_UPLOADED
+  SIGNATURE_VERIFIED
+  DOCUMENT_REJECTED
+  TASK_CREATED
+  TASK_AD_HOC_REQUESTED
+  TASK_AD_HOC_VALIDATED
+  TASK_AD_HOC_REJECTED
+  TASK_STATUS_CHANGED
+}
+
+enum AuditProcessStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model User {
+  id                  String   @id @default(uuid()) @db.Uuid
+  email               String   @unique @db.VarChar(255)
+  fullName            String   @map("full_name") @db.VarChar(255)
+  passwordHash        String   @map("password_hash") @db.VarChar(255)
+  role                Role
+  jobTitle            String?  @map("job_title") @db.VarChar(120)
+  avatarUrl           String?  @map("avatar_url") @db.Text
+  isActive            Boolean  @default(true) @map("is_active")
+  externalEmployeeId  String?  @map("external_employee_id") @db.VarChar(100)
+  odooUid             String?  @map("odoo_uid") @db.VarChar(100)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mentoredCandidates  Candidate[]       @relation("MentorCandidates")
+  createdCandidates   Candidate[]       @relation("CreatedCandidates")
+  decidedInterviews   Interview[]       @relation("DecidedInterviews")
+  createdOLs          OfferingLetter[]  @relation("CreatedOLs")
+  approvedOLs         OfferingLetter[]  @relation("ApprovedOLs")
+  createdContracts    Contract[]        @relation("CreatedContracts")
+  approvedContracts   Contract[]        @relation("ApprovedContracts")
+  uploadedSignatures  DocumentSignature[] @relation("UploadedSignatures")
+  verifiedSignatures  DocumentSignature[] @relation("VerifiedSignatures")
+  internProfile       Intern?           @relation("InternUser")
+  mentoredInterns     Intern[]          @relation("MentorInterns")
+  auditEvents         AuditEvent[]      @relation("ActorAuditEvents")
+  archives            Archive[]         @relation("CreatedArchives")
+  mentoredTasks       Task[]            @relation("MentorTasks")
+  createdTasks        Task[]            @relation("CreatedTasks")
+  validatedTasks      Task[]            @relation("ValidatedTasks")
+
+  @@map("users")
+}
+
+model ProgramTrack {
+  id              String    @id @default(uuid()) @db.Uuid
+  code            TrackCode @unique
+  name            String    @db.VarChar(150)
+  isActive        Boolean   @default(false) @map("is_active")
+  complianceRules Json      @map("compliance_rules") @db.JsonB
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  candidates Candidate[]
+
+  @@map("program_tracks")
+}
+
+model Candidate {
+  id                 String   @id @default(uuid()) @db.Uuid
+  fullName           String   @map("full_name") @db.VarChar(255)
+  email              String   @unique @db.VarChar(255)
+  identityNumber     String   @map("identity_number") @db.VarChar(50)
+  identityType       String   @map("identity_type") @db.VarChar(10)
+  phone              String   @db.VarChar(30)
+  division           String   @db.VarChar(120)
+  mentorId           String   @map("mentor_id") @db.Uuid
+  trackId            String   @map("track_id") @db.Uuid
+  startDate          DateTime @map("start_date") @db.Date
+  endDate            DateTime @map("end_date") @db.Date
+  compensationAmount Decimal  @map("compensation_amount") @db.Decimal(14, 2)
+  workingHours       String   @map("working_hours") @db.VarChar(100)
+  createdBy          String   @map("created_by") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  mentor        User         @relation("MentorCandidates", fields: [mentorId], references: [id])
+  track         ProgramTrack @relation(fields: [trackId], references: [id])
+  creator       User         @relation("CreatedCandidates", fields: [createdBy], references: [id])
+  interview     Interview?
+  internProfile Intern?
+
+  @@map("candidates")
+}
+
+model Interview {
+  id          String            @id @default(uuid()) @db.Uuid
+  code        String            @unique @db.VarChar(30)
+  candidateId String            @unique @map("candidate_id") @db.Uuid
+  decision    InterviewDecision @default(PENDING)
+  score       Int?
+  notes       String?           @db.Text
+  decidedBy   String?           @map("decided_by") @db.Uuid
+  decidedAt   DateTime?         @map("decided_at") @db.Timestamptz(6)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  candidate      Candidate       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  decider        User?           @relation("DecidedInterviews", fields: [decidedBy], references: [id])
+  offeringLetter OfferingLetter?
+
+  @@map("interviews")
+}
+
+model OfferingLetter {
+  id              String          @id @default(uuid()) @db.Uuid
+  code            String          @unique @db.VarChar(30)
+  interviewId     String          @unique @map("interview_id") @db.Uuid
+  status          DocumentStatus  @default(DRAFT)
+  isLocked        Boolean         @default(false) @map("is_locked")
+  snapshotData    Json            @map("snapshot_data") @db.JsonB
+  approvalNotes   String?         @map("approval_notes") @db.Text
+  approvedBy      String?         @map("approved_by") @db.Uuid
+  approvedAt      DateTime?       @map("approved_at") @db.Timestamptz(6)
+  fileUrl         String?         @map("file_url") @db.Text
+  storageProvider StorageProvider @default(LOCAL) @map("storage_provider")
+  createdBy       String          @map("created_by") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  interview  Interview           @relation(fields: [interviewId], references: [id])
+  creator    User                @relation("CreatedOLs", fields: [createdBy], references: [id])
+  approver   User?               @relation("ApprovedOLs", fields: [approvedBy], references: [id])
+  contract   Contract?
+  signatures DocumentSignature[]
+
+  @@map("offering_letters")
+}
+
+model Contract {
+  id               String          @id @default(uuid()) @db.Uuid
+  code             String          @unique @db.VarChar(30)
+  offeringLetterId String          @unique @map("offering_letter_id") @db.Uuid
+  status           DocumentStatus  @default(DRAFT)
+  isLocked         Boolean         @default(false) @map("is_locked")
+  snapshotData     Json            @map("snapshot_data") @db.JsonB
+  approvalNotes    String?         @map("approval_notes") @db.Text
+  approvedBy       String?         @map("approved_by") @db.Uuid
+  approvedAt       DateTime?       @map("approved_at") @db.Timestamptz(6)
+  startDate        DateTime        @map("start_date") @db.Date
+  endDate          DateTime        @map("end_date") @db.Date
+  fileUrl          String?         @map("file_url") @db.Text
+  storageProvider  StorageProvider @default(LOCAL) @map("storage_provider")
+  createdBy        String          @map("created_by") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  offeringLetter OfferingLetter      @relation(fields: [offeringLetterId], references: [id])
+  creator        User                @relation("CreatedContracts", fields: [createdBy], references: [id])
+  approver       User?               @relation("ApprovedContracts", fields: [approvedBy], references: [id])
+  intern         Intern?
+  signatures     DocumentSignature[]
+
+  @@map("contracts")
+}
+
+model DocumentSignature {
+  id               String            @id @default(uuid()) @db.Uuid
+  documentType     String            @map("document_type") @db.VarChar(20)
+  offeringLetterId String?           @map("offering_letter_id") @db.Uuid
+  contractId       String?           @map("contract_id") @db.Uuid
+  provider         SignatureProvider @default(MANUAL)
+  externalRefId    String?           @map("external_ref_id") @db.VarChar(255)
+  signedFileUrl    String            @map("signed_file_url") @db.Text
+  storageProvider  StorageProvider   @default(LOCAL) @map("storage_provider")
+  uploadedBy       String            @map("uploaded_by") @db.Uuid
+  verifiedBy       String?           @map("verified_by") @db.Uuid
+  signedAt         DateTime          @map("signed_at") @db.Timestamptz(6)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  offeringLetter OfferingLetter? @relation(fields: [offeringLetterId], references: [id])
+  contract       Contract?       @relation(fields: [contractId], references: [id])
+  uploader       User            @relation("UploadedSignatures", fields: [uploadedBy], references: [id])
+  verifier       User?           @relation("VerifiedSignatures", fields: [verifiedBy], references: [id])
+
+  @@map("document_signatures")
+}
+
+model Intern {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  candidateId        String   @unique @map("candidate_id") @db.Uuid
+  contractId         String?  @unique @map("contract_id") @db.Uuid
+  mentorId           String   @map("mentor_id") @db.Uuid
+  status             String   @default("ONBOARDING") @db.VarChar(30)
+  externalEmployeeId String?  @map("external_employee_id") @db.VarChar(100)
+  odooUid            String?  @map("odoo_uid") @db.VarChar(100)
+  finalArchiveUrl    String?  @map("final_archive_url") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user      User      @relation("InternUser", fields: [userId], references: [id])
+  candidate Candidate @relation(fields: [candidateId], references: [id])
+  contract  Contract? @relation(fields: [contractId], references: [id])
+  mentor    User      @relation("MentorInterns", fields: [mentorId], references: [id])
+  tasks     Task[]
+
+  @@map("interns")
+}
+
+model AuditEvent {
+  id            String             @id @default(uuid()) @db.Uuid
+  eventType     AuditEventType     @map("event_type")
+  entityType    String             @map("entity_type") @db.VarChar(50)
+  entityId      String             @map("entity_id") @db.Uuid
+  actorId       String             @map("actor_id") @db.Uuid
+  payload       Json               @db.JsonB
+  processStatus AuditProcessStatus @default(PENDING) @map("process_status")
+  processedAt   DateTime?          @map("processed_at") @db.Timestamptz(6)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User @relation("ActorAuditEvents", fields: [actorId], references: [id])
+
+  @@index([processStatus, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_events")
+}
+
+// Kanban Board & Task Management Module (002-preston-kanban-tasks)
+model Task {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique @db.VarChar(30)
+  internId       String       @map("intern_id") @db.Uuid
+  mentorId       String       @map("mentor_id") @db.Uuid
+  createdBy      String       @map("created_by") @db.Uuid
+  title          String       @db.VarChar(255)
+  description    String?      @db.Text
+  category       String       @default("General") @db.VarChar(80)
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  colorHex       String       @default("#007BC8") @map("color_hex") @db.VarChar(7)
+  isAdHoc        Boolean      @default(false) @map("is_ad_hoc")
+  rejectionNotes String?      @map("rejection_notes") @db.Text
+  progressNotes  String?      @map("progress_notes") @db.Text
+  dueDate        DateTime?    @map("due_date") @db.Timestamptz(6)
+  estimatedHours Decimal?     @map("estimated_hours") @db.Decimal(6, 2)
+  actualHours    Decimal?     @map("actual_hours") @db.Decimal(6, 2)
+  validatedBy    String?      @map("validated_by") @db.Uuid
+  validatedAt    DateTime?    @map("validated_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  intern    Intern @relation(fields: [internId], references: [id])
+  mentor    User   @relation("MentorTasks", fields: [mentorId], references: [id])
+  creator   User   @relation("CreatedTasks", fields: [createdBy], references: [id])
+  validator User?  @relation("ValidatedTasks", fields: [validatedBy], references: [id])
+
+  @@index([internId, status])
+  @@index([mentorId])
+  @@index([createdBy])
+  @@map("tasks")
+}
+
+model Archive {
+  id         String   @id @default(uuid()) @db.Uuid
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String   @map("entity_id") @db.Uuid
+  filePath   String   @map("file_path") @db.Text
+  tags       Json     @default("[]") @db.JsonB
+  createdBy  String   @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  creator User @relation("CreatedArchives", fields: [createdBy], references: [id])
+
+  @@map("archives")
+}

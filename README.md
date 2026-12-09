@@ -1,0 +1,100 @@
+# PRESTON — Pusat Rekrutmen, E-Dokumen, Kanban Tugas & Otomasi Nirkertas
+
+Aplikasi web **PRESTON** bagi **PT Global Service Indonesia (GSI — Digital Solution / Human Capital)** untuk mengelola rekrutmen dan administrasi pemagang secara nirkertas (*paperless*), menghilangkan duplikasi entri data, mengunci integritas kontrak pasca-persetujuan, serta mengelola delegasi tugas Kanban dan repositori *Knowledge Transfer*.
+
+---
+
+## Fitur Utama
+
+1. **Homepage Interaktif & Simulasi Langsung (`/`)**
+   - Dilengkapi latar **Aurora Borealis**, *app-frame* pratinjau workspace 3-tab, serta pintasan **Beranda** dari seluruh halaman aplikasi.
+   - **Simulasi 01 (Alur Kontrak & Audit Trail):** Uji skenario kandidat *Diterima* hingga kontrak terkunci (`LOCKED`) dan ditandatangani, atau skenario *Tidak Lolos* yang terblokir otomatis (`422`).
+   - **Simulasi 02 (Kanban, Peran Mentor/Pemagang, Warna HEX & Mode Polosan):** Uji *drag-and-drop* antar kolom, gerbang validasi Ad-Hoc Mentor, pergantian peran *Mentor* vs *Pemagang*, warna HEX dengan kontras WCAG, serta cetak hemat tinta.
+   - **Simulasi 03 (Matriks Hak Akses):** Eksplorasi wewenang 6 peran (`HRD`, `HR_MANAGER`, `MENTOR`, `INTERN`, `EMPLOYEE`, `ADMIN`).
+2. **Input Data Satu Kali & Otomasi Dokumen (`Kandidat → Offering Letter → Kontrak`)**
+   - Data kandidat diinput satu kali pada `/candidates` dan otomatis mengalir ke Offering Letter (`/offering-letters`) serta Kontrak Magang (`/contracts`).
+   - Persetujuan oleh `HR_MANAGER` langsung mengunci dokumen (`LOCKED`) di level API sehingga bebas manipulasi.
+3. **Standalone Signing, Ekspor PDF & Mode Polosan**
+   - Pembuatan PDF otomatis melalui `@react-pdf/renderer`, validasi unggah PDF bertanda tangan (maksimal `10 MB`, MIME `application/pdf` & header `%PDF-`), serta cetak `@media print` hemat tinta (*Mode Polosan*).
+4. **Kanban Board & Delegasi Tugas Ad-Hoc (`/tasks`)**
+   - Papan 5 kolom (`BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`) + kolom antrean validasi Mentor (`PENDING_VALIDATION`).
+   - Pemilih warna **HEX Draggable** (`#RRGGBB`) dengan kalkulasi kontras teks WCAG otomatis untuk Light & Dark Mode.
+   - Toggle tampilan **Kanban / List**, ringkasan beban kerja (*Workload Balance*), dan riwayat `audit_events` pada modal detail tugas.
+5. **Pengaturan Akun, Foto Profil & Tampilan**
+   - Klik kartu profil di sidebar untuk membuka **Pengaturan Akun & Ruang Kerja**: unggah/reset foto avatar (tersimpan per akun di PostgreSQL), ubah nama/jabatan, ubah email/kata sandi, pilih **Light Mode** atau **Dark Mode**, serta ekspor cadangan profil `.JSON`.
+6. **Analitik HC, Early Warning & Repositori Knowledge Transfer**
+   - Dashboard analitik (`/analytics`) dengan rasio konversi, rata-rata SLA, dan daftar *Early Warning* kontrak berakhir $\le 30$ hari (klik nama peserta untuk melihat modal detail komprehensif).
+   - Repositori *Knowledge Transfer* (`/archives`) untuk menelusuri dan mengarsipkan hasil riset/proyek pemagang.
+
+---
+
+## Arsitektur & Kesiapan Produksi
+
+- **Separation of Core & Integration Layer:** Adapter terpisah untuk penyimpanan (`LocalStorageAdapter` & `SharePointStorageAdapter` via Microsoft Graph API), tanda tangan (`ManualSignatureService` & `PrivySignatureService`), dan notifikasi (`WebhookNotificationService` & `OutboxWorkerService`).
+- **Keamanan & Hardening:** Fail-fast `JWT_SECRET` di produksi, cookie `httpOnly` + `secure`, *sliding-window rate limiter* pada login/registrasi, serta penyembunyian panel demo di `NODE_ENV=production`.
+- **Operasional & Monitoring:** Endpoint `GET /api/health` (cek PostgreSQL & StorageAdapter), `POST /api/v1/admin/outbox/process`, dan `ComplianceRouterService` untuk jalur `GSI_REGULER`, `MBKM`, dan `KEMNAKER`.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4, Design System **RAHMA (Revisi)** + Font **Figtree** & **IBM Plex Mono** (Light & Dark Mode)
+- **Database & ORM:** PostgreSQL + Prisma ORM
+- **Auth & Validation:** JWT (`jose`), `bcryptjs`, `zod`
+- **PDF & Testing:** `@react-pdf/renderer`, Vitest
+
+---
+
+## Cara Menjalankan Secara Lokal
+
+### 1. Prasyarat
+- Node.js 20 LTS+
+- PostgreSQL 16+
+
+### 2. Instalasi & Konfigurasi
+```bash
+npm install
+cp .env.example .env
+```
+Sesuaikan `DATABASE_URL`, `JWT_SECRET`, `STORAGE_ROOT`, dan `STORAGE_PROVIDER` di file `.env`.
+
+### 3. Migrasi & Seed Database
+```bash
+npx prisma db push
+npx prisma generate
+npm run db:seed
+```
+
+### 4. Jalankan Server Development atau Build Produksi
+```bash
+# Development
+npm run dev
+
+# Build & Jalankan Produksi
+npm run build
+npm run start
+```
+Buka `http://localhost:3000` untuk Homepage Interaktif atau `http://localhost:3000/login` untuk masuk.
+
+---
+
+## Pengujian & Verifikasi
+
+```bash
+# Cek tipe TypeScript
+npm run typecheck
+
+# Jalankan seluruh unit & integration test (Vitest)
+npm test
+```
+
+---
+
+## Dokumentasi Terkait
+
+- **Panduan Pengguna (PDF Manual):** [docs/PRESTON_USER_MANUAL.pdf](docs/PRESTON_USER_MANUAL.pdf)
+- **Akun Dummy & Skenario Uji:** [docs/DUMMY_ACCOUNTS.md](docs/DUMMY_ACCOUNTS.md)
+- **Design Guideline (RAHMA + Figtree):** [docs/DESIGN_GUIDELINE.md](docs/DESIGN_GUIDELINE.md)
+- **Spesifikasi MVP v1:** [specs/001-preston-mvp-v1/spec.md](specs/001-preston-mvp-v1/spec.md)
+- **Spesifikasi Modul Kanban (`002`):** [specs/002-preston-kanban-tasks/spec.md](specs/002-preston-kanban-tasks/spec.md)
