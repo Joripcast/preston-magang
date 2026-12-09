@@ -603,7 +603,10 @@ const ManualDocument = () => (
           Menghimpun tautan laporan akhir, riset, dan dokumentasi proyek pemagang agar mudah dicari oleh Mentor, HRD, Staff, dan Admin.
         </Bullet>
         <Bullet lead="Monitoring &amp; Integrasi Produksi">
-          Tersedia endpoint GET /api/health (cek koneksi PostgreSQL &amp; storage), POST /api/v1/admin/outbox/process (pemrosesan antrean notifikasi audit_events), serta adapter opsional SharePoint (Microsoft Graph) dan PrivyID.
+          Tersedia endpoint GET /api/health (cek koneksi PostgreSQL &amp; storage), POST /api/v1/admin/outbox/process (dijadwalkan via deploy/outbox-cron.sh atau .ps1), serta adapter opsional SharePoint (Microsoft Graph) dan PrivyID.
+        </Bullet>
+        <Bullet lead="Deployment &amp; Hardening Go-Live">
+          Gunakan .env.production.example (isi JWT_SECRET &amp; set NEXT_PUBLIC_ENABLE_DEMO_LOGIN=false), jalankan npx prisma migrate deploy dan npm run prod:harden-users (--deactivate / --rotate), lalu deploy via docker-compose.prod.yml dan deploy/nginx.conf (lihat docs/GO_LIVE_CHECKLIST.md).
         </Bullet>
       </View>
 

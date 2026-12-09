@@ -79,6 +79,22 @@ Buka `http://localhost:3000` untuk Homepage Interaktif atau `http://localhost:30
 
 ---
 
+## Deployment & Go-Live Produksi
+
+1. **Environment Produksi:** Salin `.env.production.example` menjadi `.env` di server produksi, isi `DATABASE_URL` dan **`JWT_SECRET`** (acak minimal 32 karakter), serta pastikan `NEXT_PUBLIC_ENABLE_DEMO_LOGIN="false"`.
+2. **Migrasi & Hardening Akun Seed:**
+   ```bash
+   npx prisma migrate deploy
+   npm run prod:harden-users            # Cek akun yang masih memakai sandi dev
+   npm run prod:harden-users -- --deactivate   # Nonaktifkan akun dev (atau --rotate)
+   ```
+   *(Catatan: `prisma/seed.ts` otomatis diblokir saat `NODE_ENV=production` kecuali `ALLOW_DEV_SEED=true`.)*
+3. **Docker, Reverse Proxy HTTPS & Outbox Cron:**
+   - Jalankan aplikasi dan PostgreSQL dengan `docker compose -f docker-compose.prod.yml up -d --build` (volume persistent `preston_storage` di `/app/storage` & healthcheck `/api/health`).
+   - Pasang `deploy/nginx.conf` untuk terminasi TLS/HTTPS, dan jadwalkan `deploy/outbox-cron.sh` / `deploy/outbox-cron.ps1` untuk memproses antrean `POST /api/v1/admin/outbox/process`.
+
+---
+
 ## Pengujian & Verifikasi
 
 ```bash
@@ -94,6 +110,7 @@ npm test
 ## Dokumentasi Terkait
 
 - **Panduan Pengguna (PDF Manual):** [docs/PRESTON_USER_MANUAL.pdf](docs/PRESTON_USER_MANUAL.pdf)
+- **Checklist & Runbook Go-Live:** [docs/GO_LIVE_CHECKLIST.md](docs/GO_LIVE_CHECKLIST.md)
 - **Akun Dummy & Skenario Uji:** [docs/DUMMY_ACCOUNTS.md](docs/DUMMY_ACCOUNTS.md)
 - **Design Guideline (RAHMA + Figtree):** [docs/DESIGN_GUIDELINE.md](docs/DESIGN_GUIDELINE.md)
 - **Spesifikasi MVP v1:** [specs/001-preston-mvp-v1/spec.md](specs/001-preston-mvp-v1/spec.md)
