@@ -11,8 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "prod:harden-users": "tsx scripts/harden-production-users.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

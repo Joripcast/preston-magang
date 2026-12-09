@@ -4,6 +4,15 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DEV_SEED !== "true"
+  ) {
+    throw new Error(
+      "Menolak menjalankan seed development (kata sandi Preston@2026!) pada NODE_ENV=production. Set ALLOW_DEV_SEED=true jika memang disengaja."
+    );
+  }
+
   const passwordHash = await bcrypt.hash("Preston@2026!", 10);
 
   const baseUsers = [
