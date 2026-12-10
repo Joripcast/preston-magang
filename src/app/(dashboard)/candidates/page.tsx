@@ -6,6 +6,7 @@ import { CandidateForm } from "@/components/CandidateForm";
 import { CandidateDetailModal } from "@/components/CandidateDetailModal";
 import { PageHeaderBanner } from "@/components/PageHeaderBanner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ProjectMaintenanceDemandCard } from "@/components/bridge/ProjectMaintenanceDemandCard";
 
 interface CandidateRow {
   id: string;
@@ -431,6 +432,8 @@ export default function CandidatesPage() {
           </div>
         )}
       </div>
+
+      <ProjectMaintenanceDemandCard />
 
       {selectedCandidateId ? (
         <CandidateDetailModal

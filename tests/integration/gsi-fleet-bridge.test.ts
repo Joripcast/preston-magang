@@ -4,6 +4,7 @@ import { prisma } from "@/server/db/prisma";
 import { buildBridgeHeaders, signSsoHandoffToken } from "@/lib/bridge";
 import { signAuthToken } from "@/server/auth/jwt";
 import { POST as postClearance } from "@/app/api/v1/bridge/clearance/route";
+import { GET as getCertificate } from "@/app/api/v1/interns/[id]/certificate/route";
 import { POST as postSsoHandoff } from "@/app/api/auth/sso-handoff/route";
 import { GET as getSsoConsume } from "@/app/api/auth/sso-consume/route";
 
@@ -152,6 +153,62 @@ describe.skipIf(!runDbTests)(
       const json2 = await res2.json();
       expect(json2.success).toBe(true);
       expect(json2.data.idempotent).toBe(true);
+    });
+
+    it("enforces SHA-256 checksum hard-gate on graduation certificate PDF export", async () => {
+      // Reset checksum to null to verify Hard-Gate blocks export (409)
+      await prisma.intern.update({
+        where: { id: internId },
+        data: {
+          exitClearanceStatus: "PENDING",
+          exitClearanceChecksum: null,
+          exitHandoverStatus: null,
+        },
+      });
+
+      const lockedRes = await getCertificate(
+        new Request(`http://localhost/api/v1/interns/${internId}/certificate`, {
+          headers: { Authorization: `Bearer ${staffToken}` },
+        }),
+        { params: Promise.resolve({ id: internId }) }
+      );
+      expect(lockedRes.status).toBe(409);
+
+      // Unlock via signed derby.handover.verified with 64-char SHA-256 checksum
+      const checksumSha256 = crypto
+        .createHash("sha256")
+        .update("derby-handover-packet-locked")
+        .digest("hex");
+      const eventId = crypto.randomUUID();
+      createdEventIds.push(eventId);
+      const rawBody = JSON.stringify({
+        eventType: "derby.handover.verified",
+        internId,
+        handoverStatus: "VERIFIED_LOCKED",
+        checksumSha256,
+        handoverCode: "HND-2026-CERT-01",
+      });
+      const headers = buildBridgeHeaders(rawBody, { source: "DERBY", eventId });
+      const clrRes = await postClearance(
+        new Request("http://localhost/api/v1/bridge/clearance", {
+          method: "POST",
+          headers,
+          body: rawBody,
+        })
+      );
+      expect(clrRes.status).toBe(200);
+
+      const certRes = await getCertificate(
+        new Request(`http://localhost/api/v1/interns/${internId}/certificate`, {
+          headers: { Authorization: `Bearer ${staffToken}` },
+        }),
+        { params: Promise.resolve({ id: internId }) }
+      );
+      expect(certRes.status).toBe(200);
+      expect(certRes.headers.get("content-type")).toContain("application/pdf");
+      expect(certRes.headers.get("x-derby-checksum-sha256")).toBe(
+        checksumSha256
+      );
     });
 
     it("issues 60s SSO handoff URL and consumes valid token into session cookie", async () => {

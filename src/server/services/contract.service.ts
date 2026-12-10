@@ -55,6 +55,16 @@ export class ContractService {
           },
         },
         signatures: { orderBy: { createdAt: "desc" }, take: 1 },
+        intern: {
+          select: {
+            id: true,
+            status: true,
+            exitClearanceStatus: true,
+            exitClearanceChecksum: true,
+            exitHandoverStatus: true,
+            exitClearedAt: true,
+          },
+        },
       },
     });
   }

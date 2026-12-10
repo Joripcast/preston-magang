@@ -270,8 +270,10 @@ model Intern {
   externalEmployeeId String?  @map("external_employee_id") @db.VarChar(100)
   odooUid             String?   @map("odoo_uid") @db.VarChar(100)
   finalArchiveUrl     String?   @map("final_archive_url") @db.Text
-  exitClearanceStatus String    @default("PENDING") @map("exit_clearance_status") @db.VarChar(30)
-  exitClearedAt       DateTime? @map("exit_cleared_at") @db.Timestamptz(6)
+  exitClearanceStatus   String    @default("PENDING") @map("exit_clearance_status") @db.VarChar(30)
+  exitClearanceChecksum String?   @map("exit_clearance_checksum") @db.VarChar(128)
+  exitHandoverStatus    String?   @map("exit_handover_status") @db.VarChar(40)
+  exitClearedAt         DateTime? @map("exit_cleared_at") @db.Timestamptz(6)
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

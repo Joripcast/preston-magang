@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CandidateDetailModal } from "@/components/CandidateDetailModal";
 import { PageHeaderBanner } from "@/components/PageHeaderBanner";
+import { ProjectMaintenanceDemandCard } from "@/components/bridge/ProjectMaintenanceDemandCard";
 
 interface AnalyticsSummary {
   totalCandidates: number;
@@ -217,6 +218,8 @@ export default function AnalyticsPage() {
           </div>
         </>
       )}
+
+      <ProjectMaintenanceDemandCard />
 
       {selectedCandidateId ? (
         <CandidateDetailModal

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
+import type { DerbyReadinessSummary } from "@/lib/derby-bridge-client";
 
 interface CandidateDetailData {
   id: string;
@@ -72,6 +73,25 @@ export function CandidateDetailModal({
   const [data, setData] = useState<CandidateDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [readiness, setReadiness] = useState<DerbyReadinessSummary | null>(null);
+
+  useEffect(() => {
+    if (!data?.email) return;
+    let active = true;
+    fetch(
+      `/api/v1/bridge/derby/readiness?email=${encodeURIComponent(data.email)}`
+    )
+      .then((r) => r.json())
+      .then((json) => {
+        if (active && json?.success && json.data) {
+          setReadiness(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [data?.email]);
 
   useEffect(() => {
     let active = true;
@@ -249,6 +269,51 @@ export function CandidateDetailModal({
                     ) : null}
                   </div>
                 </div>
+
+                {/* Live Readiness & Handover Widget (DERBY) */}
+                {readiness ? (
+                  <div className="border border-[#A5F3FC] dark:border-[#0A7B83] bg-[#ECFEFF]/60 dark:bg-[#0F172A] rounded-[15px] p-4 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0A7B83] dark:text-[#22D3EE]">
+                        Live Readiness &amp; Handover (DERBY)
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-white dark:bg-[#1E293B] border border-[#CBD5E1] dark:border-[#475569] text-[#0F172A] dark:text-[#F8FAFC]">
+                        HandoverPacket: {readiness.handoverStatus}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[11px] font-semibold text-[#334155] dark:text-[#CBD5E1]">
+                        <span>Progres Survival Playbook</span>
+                        <span className="font-mono-code font-bold">
+                          {readiness.playbookProgressPercent}% (
+                          {readiness.completedModules}/{readiness.totalModules} modul)
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-white dark:bg-[#1E293B] overflow-hidden border border-[#CBD5E1] dark:border-[#334155]">
+                        <div
+                          className="h-full bg-[#0A7B83] transition-all duration-500"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.max(0, readiness.playbookProgressPercent)
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {readiness.checksumSha256 ? (
+                      <div className="text-[10.5px] font-mono-code text-[#065F46] dark:text-[#6EE7B7] truncate">
+                        SHA-256: {readiness.checksumSha256}
+                      </div>
+                    ) : !readiness.available ? (
+                      <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        Koneksi live DERBY belum aktif — menampilkan status clearance lokal PRESTON.
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {/* SO1 */}
                 <div className="border border-[#CBD5E1] dark:border-[#334155] rounded-[15px] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

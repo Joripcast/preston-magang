@@ -12,6 +12,14 @@ const clearancePayloadSchema = z.object({
   taskId: z.string().uuid().optional(),
   taskCode: z.string().trim().max(30).optional(),
   handoverCode: z.string().trim().max(60).optional(),
+  handoverStatus: z
+    .enum(["VERIFIED", "VERIFIED_LOCKED", "LOCKED"])
+    .optional(),
+  checksumSha256: z
+    .string()
+    .trim()
+    .regex(/^[a-fA-F0-9]{64}$/, "checksumSha256 harus 64 karakter hex SHA-256")
+    .optional(),
   verifiedByEmail: z.string().email().optional(),
   notes: z.string().trim().max(1000).optional(),
 });
@@ -116,10 +124,14 @@ export async function POST(req: Request) {
     });
 
     const clearedAt = new Date();
+    const handoverStatus = data.handoverStatus ?? "VERIFIED_LOCKED";
+    const checksumSha256 = data.checksumSha256?.toLowerCase() ?? null;
     await tx.intern.update({
       where: { id: intern.id },
       data: {
         exitClearanceStatus: "CLEARED",
+        exitHandoverStatus: handoverStatus,
+        ...(checksumSha256 ? { exitClearanceChecksum: checksumSha256 } : {}),
         exitClearedAt: clearedAt,
       },
     });
@@ -168,6 +180,8 @@ export async function POST(req: Request) {
         bridgeEventId: sigCheck.eventId,
         source: sigCheck.source,
         handoverCode: data.handoverCode ?? null,
+        handoverStatus,
+        checksumSha256,
         verifiedByEmail: data.verifiedByEmail ?? null,
         closedTaskIds,
         clearedAt: clearedAt.toISOString(),
@@ -177,6 +191,8 @@ export async function POST(req: Request) {
     return {
       internId: intern.id,
       exitClearanceStatus: "CLEARED",
+      exitHandoverStatus: handoverStatus,
+      checksumSha256,
       closedTaskIds,
       clearedAt: clearedAt.toISOString(),
     };

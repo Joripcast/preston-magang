@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
+  Award,
   Check,
   Download,
   FileCheck,
   FilePlus2,
+  Lock,
   Printer,
   Search,
   Send,
@@ -38,6 +40,13 @@ interface DocumentItem {
     compensationAmount: number;
   };
   contract?: { id: string; code: string; status: string } | null;
+  intern?: {
+    id: string;
+    status: string;
+    exitClearanceStatus: string;
+    exitClearanceChecksum: string | null;
+    exitHandoverStatus: string | null;
+  } | null;
 }
 
 function getAccentColor(status: string): string {
@@ -428,6 +437,30 @@ export function DocumentWorkflowBoard({
                       <Printer className="w-3.5 h-3.5" />
                       Cetak / Polosan
                     </Link>
+
+                    {kind === "CONTRACT" && doc.status === "SIGNED" && doc.intern ? (
+                      doc.intern.exitClearanceStatus === "CLEARED" &&
+                      doc.intern.exitClearanceChecksum ? (
+                        <a
+                          href={`/api/v1/interns/${doc.intern.id}/certificate`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={`SHA-256 Verified: ${doc.intern.exitClearanceChecksum}`}
+                          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[15px] bg-[#0A7B83] text-[12px] font-bold text-white hover:bg-[#08636A]"
+                        >
+                          <Award className="w-3.5 h-3.5" />
+                          Sertifikat Kelulusan (PDF)
+                        </a>
+                      ) : (
+                        <span
+                          title="Terkunci: Menunggu webhook derby.handover.verified dengan SHA-256 checksum berstatus VERIFIED & LOCKED dari DERBY"
+                          className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[15px] bg-[#FFFBEB] dark:bg-[#451A03]/40 border border-[#FDE68A] dark:border-[#92400E] text-[12px] font-bold text-[#92400E] dark:text-[#FCD34D] cursor-not-allowed"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          Sertifikat Terkunci (Menunggu DERBY)
+                        </span>
+                      )
+                    ) : null}
                   </>
                 ) : null}
 

@@ -2,8 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { Check, Trash2, X } from "lucide-react";
+import { BookOpen, Check, ExternalLink, Trash2, X } from "lucide-react";
 import { isValidHex } from "@/lib/color-contrast";
+import type { DerbyKnowledgeItem } from "@/lib/derby-bridge-client";
 import { HexColorPicker } from "./HexColorPicker";
 import type { InternOption, TaskItem, TaskPriorityType } from "./types";
 
@@ -66,8 +67,53 @@ export function TaskDrawer({
   const [progressNotes, setProgressNotes] = useState(task?.progressNotes ?? "");
   const [rejectionNotes, setRejectionNotes] = useState("");
   const [auditTimeline, setAuditTimeline] = useState<AuditEntry[]>([]);
+  const [derbyKnowledge, setDerbyKnowledge] = useState<{
+    loading: boolean;
+    available: boolean;
+    items: DerbyKnowledgeItem[];
+  }>({ loading: false, available: true, items: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const queryText = title.trim();
+    if (queryText.length < 2) {
+      setDerbyKnowledge({ loading: false, available: true, items: [] });
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setDerbyKnowledge((prev) => ({ ...prev, loading: true }));
+      const params = new URLSearchParams({ q: queryText });
+      if (category.trim()) params.set("tag", category.trim());
+
+      fetch(`/api/v1/bridge/derby/search?${params.toString()}`)
+        .then((r) => r.json())
+        .then((json) => {
+          if (cancelled) return;
+          if (json?.success && json.data) {
+            setDerbyKnowledge({
+              loading: false,
+              available: Boolean(json.data.available),
+              items: Array.isArray(json.data.items) ? json.data.items : [],
+            });
+          } else {
+            setDerbyKnowledge({ loading: false, available: false, items: [] });
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setDerbyKnowledge({ loading: false, available: false, items: [] });
+          }
+        });
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [title, category]);
 
   useEffect(() => {
     if (mode === "detail" && task) {
@@ -416,6 +462,86 @@ export function TaskDrawer({
             presets={PRESET_HEX}
             onChange={setColorHex}
           />
+
+          {/* Smart Playbook & ADR Attachment (DERBY tsvector Search) */}
+          <div className="rounded-[16px] border border-[#FDE68A] dark:border-[#92400E] bg-[#FFFBEB]/70 dark:bg-[#451A03]/25 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#92400E] dark:text-[#FCD34D]">
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>Smart Playbook &amp; ADR (DERBY)</span>
+              </div>
+              <span className="text-[10px] font-mono-code font-semibold text-[#B45309] dark:text-[#FBBF24]">
+                {derbyKnowledge.loading
+                  ? "Mencari..."
+                  : derbyKnowledge.available
+                    ? `${derbyKnowledge.items.length} referensi`
+                    : "DERBY offline"}
+              </span>
+            </div>
+
+            {title.trim().length < 2 ? (
+              <p className="text-[11px] text-[#78350F] dark:text-[#FDE68A]">
+                Ketik judul tugas untuk otomatis mencari Day-1 Survival Playbook, ADR, atau template SQL/UI dari DERBY.
+              </p>
+            ) : !derbyKnowledge.available ? (
+              <p className="text-[11px] text-[#78350F] dark:text-[#FDE68A]">
+                Basis pengetahuan DERBY sedang tidak terhubung. Tugas tetap dapat disimpan secara mandiri.
+              </p>
+            ) : derbyKnowledge.items.length === 0 && !derbyKnowledge.loading ? (
+              <p className="text-[11px] text-[#78350F] dark:text-[#FDE68A]">
+                Belum ada Playbook/ADR DERBY yang cocok dengan &ldquo;{title}&rdquo;.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {derbyKnowledge.items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-[12px] bg-white dark:bg-[#0F172A] border border-[#FDE68A] dark:border-[#78350F] px-3 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9.5px] font-mono-code font-bold uppercase px-1.5 py-0.5 rounded bg-[#FEF3C7] dark:bg-[#78350F] text-[#92400E] dark:text-[#FDE68A]">
+                          {item.kind}
+                        </span>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#0A7B83] truncate inline-flex items-center gap-1"
+                        >
+                          {item.title}
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      </div>
+                      {item.summary ? (
+                        <p className="text-[10.5px] text-[#475569] dark:text-[#94A3B8] truncate mt-0.5">
+                          {item.summary}
+                        </p>
+                      ) : null}
+                    </div>
+                    {canEditFull ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const line = `[DERBY ${item.kind}] ${item.title}: ${item.url}`;
+                          setDescription((prev) =>
+                            prev.includes(item.url)
+                              ? prev
+                              : prev.trim()
+                                ? `${prev.trim()}\n${line}`
+                                : line
+                          );
+                        }}
+                        className="shrink-0 h-7 px-2.5 rounded-[10px] bg-[#0A7B83] text-[10.5px] font-bold text-white hover:bg-[#08636A] cursor-pointer"
+                      >
+                        Sematkan
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {mode === "detail" ? (
             <div className="flex flex-col gap-2">
