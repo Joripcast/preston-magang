@@ -20,8 +20,10 @@ Aplikasi web **PRESTON** bagi **PT Global Service Indonesia (GSI — Digital Sol
    - Papan 5 kolom (`BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`) + kolom antrean validasi Mentor (`PENDING_VALIDATION`).
    - Pemilih warna **HEX Draggable** (`#RRGGBB`) dengan kalkulasi kontras teks WCAG otomatis untuk Light & Dark Mode.
    - Toggle tampilan **Kanban / List**, ringkasan beban kerja (*Workload Balance*), dan riwayat `audit_events` pada modal detail tugas.
-5. **Pengaturan Akun, Foto Profil & Tampilan**
+5. **Pengaturan Akun, Foto Profil, Tampilan & Navigasi Cepat (QoL)**
    - Klik kartu profil di sidebar untuk membuka **Pengaturan Akun & Ruang Kerja**: unggah/reset foto avatar (tersimpan per akun di PostgreSQL), ubah nama/jabatan, ubah email/kata sandi, pilih **Light Mode** atau **Dark Mode**, serta ekspor cadangan profil `.JSON`.
+   - Tekan **`Ctrl+K` / `⌘K`** (atau klik **Cari Cepat** di sidebar) untuk membuka *Command Palette* guna melompat ke halaman apa saja, mengganti tema, menyalin email sesi, atau keluar dengan keyboard.
+   - Dilengkapi indikator peringatan saat koneksi jaringan terputus (*offline*) dan tombol kembali ke atas otomatis saat scroll.
 6. **Analitik HC, Early Warning & Repositori Knowledge Transfer**
    - Dashboard analitik (`/analytics`) dengan rasio konversi, rata-rata SLA, dan daftar *Early Warning* kontrak berakhir $\le 30$ hari (klik nama peserta untuk melihat modal detail komprehensif).
    - Repositori *Knowledge Transfer* (`/archives`) untuk menelusuri dan mengarsipkan hasil riset/proyek pemagang.
@@ -31,7 +33,8 @@ Aplikasi web **PRESTON** bagi **PT Global Service Indonesia (GSI — Digital Sol
 ## Arsitektur & Kesiapan Produksi
 
 - **Separation of Core & Integration Layer:** Adapter terpisah untuk penyimpanan (`LocalStorageAdapter` & `SharePointStorageAdapter` via Microsoft Graph API), tanda tangan (`ManualSignatureService` & `PrivySignatureService`), dan notifikasi (`WebhookNotificationService` & `OutboxWorkerService`).
-- **Keamanan & Hardening:** Fail-fast `JWT_SECRET` di produksi, cookie `httpOnly` + `secure`, *sliding-window rate limiter* pada login/registrasi, serta penyembunyian panel demo di `NODE_ENV=production`.
+- **Keamanan & Hardening:** Fail-fast `JWT_SECRET` di produksi, cookie `httpOnly` + `secure`, validasi status aktif akun (`isActive`) + sinkronisasi peran dengan cache 15 detik pada `guard.ts`, security headers global (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`), *sliding-window rate limiter*, serta penyembunyian panel demo di `NODE_ENV=production`.
+- **Optimasi Performa:** `optimizePackageImports` untuk `lucide-react`, kompresi aktif, serta optimasi aset gambar melalui `next/image` (`<Image />`).
 - **Operasional & Monitoring:** Endpoint `GET /api/health` (cek PostgreSQL & StorageAdapter), `POST /api/v1/admin/outbox/process`, dan `ComplianceRouterService` untuk jalur `GSI_REGULER`, `MBKM`, dan `KEMNAKER`.
 
 ---
@@ -102,6 +105,7 @@ Buka `http://localhost:3000` untuk Homepage Interaktif atau `http://localhost:30
 npm run typecheck
 
 # Jalankan seluruh unit & integration test (Vitest)
+# Pastikan DATABASE_URL di .env mengarah ke PostgreSQL lokal (localhost:5432) saat uji di host
 npm test
 ```
 

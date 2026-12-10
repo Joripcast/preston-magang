@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import Image from "next/image";
+import NextImage from "next/image";
 import { createPortal } from "react-dom";
 import {
   Check,
@@ -408,7 +408,7 @@ export function AccountSettingsModal({
                 <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-[18px] p-4 flex flex-wrap items-center gap-4">
                   <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#088491] dark:border-[#22D3EE] bg-[#088491] text-white flex items-center justify-center font-heading text-lg font-bold shrink-0">
                     {avatarUrl ? (
-                      <Image
+                      <NextImage
                         src={avatarUrl}
                         alt={fullName}
                         width={64}

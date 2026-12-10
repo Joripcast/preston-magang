@@ -551,6 +551,12 @@ const ManualDocument = () => (
         <Bullet lead="Preferensi &amp; Backup JSON">
           Atur tampilan default Kanban (Kanban/List) dan unduh salinan profil sesi dalam format .JSON.
         </Bullet>
+        <Bullet lead="Navigasi &amp; Aksi Cepat (Ctrl+K / Cmd+K)">
+          Tekan Ctrl+K (atau klik Cari Cepat di sidebar) untuk melompat ke halaman apa saja, mengganti tema Light/Dark, membuka Pengaturan Akun, menyalin email sesi, atau keluar menggunakan keyboard.
+        </Bullet>
+        <Bullet lead="Indikator Koneksi &amp; Gulir Cepat">
+          Sistem menampilkan banner peringatan otomatis apabila koneksi jaringan terputus serta tombol kembali ke atas saat halaman digulir jauh.
+        </Bullet>
       </View>
 
       <View style={styles.footer} fixed>
