@@ -302,17 +302,20 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-[13px] font-semibold text-[#334155] dark:text-[#CBD5E1]">
+            <a href="#apa-itu-preston" className="hover:text-[#088491] dark:hover:text-[#22D3EE] transition">
+              Kegunaan
+            </a>
             <a href="#workspace-preview" className="hover:text-[#088491] dark:hover:text-[#22D3EE] transition">
-              Platform
+              Pratinjau
             </a>
             <a href="#simulasi-alur" className="hover:text-[#088491] dark:hover:text-[#22D3EE] transition">
-              Alur Kerja
+              Alur Kontrak
             </a>
             <a href="#simulasi-kanban" className="hover:text-[#088491] dark:hover:text-[#22D3EE] transition">
-              Kanban &amp; HEX
+              Papan Tugas
             </a>
             <a href="#hak-akses" className="hover:text-[#088491] dark:hover:text-[#22D3EE] transition">
-              Hak Akses
+              Siapa Saja
             </a>
           </nav>
 
@@ -391,26 +394,26 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         <div className="max-w-3xl space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#0F172A] border border-[#CBD5E1] dark:border-[#334155] text-xs font-bold text-[#088491] dark:text-[#22D3EE]">
             <ShieldCheck className="w-4 h-4" />
-            Platform Rekrutmen, Kontrak &amp; Tugas Pemagang Terpusat
+            Aplikasi Pengelola Magang Tanpa Kertas &amp; Tanpa Ribet
           </div>
 
           <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-[#0F172A] dark:text-[#F8FAFC]">
-            Satu pintu dari interview hingga kontrak terkunci &amp; papan tugas.
+            Kelola penerimaan, surat kontrak, dan tugas anak magang di satu tempat.
           </h1>
 
           <p className="text-base sm:text-lg text-[#334155] dark:text-[#CBD5E1] leading-relaxed max-w-2xl">
-            Input data kandidat cukup satu kali. PRESTON menerbitkan Offering
-            Letter dan Kontrak Magang secara otomatis, mengunci dokumen setelah
-            disetujui, dan mengelola tugas harian pemagang dalam satu ruang kerja.
+            Tidak perlu lagi mengetik ulang data pelamar di banyak file atau
+            mengirim surat lewat chat. PRESTON membantu HRD, Mentor, dan Pemagang
+            bekerja rapi dari tahap wawancara hingga selesai magang.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
-              href="#simulasi-alur"
+              href="#apa-itu-preston"
               className="btn-tactile inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#088491] text-sm font-bold text-white hover:bg-[#066A74]"
             >
               <Sparkles className="w-4 h-4" />
-              Coba Simulasi Interaktif
+              Pahami Cara Kerjanya
             </a>
             <Link
               href="/login"
@@ -678,6 +681,111 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         </div>
       </section>
 
+      {/* SECTION 1.5: PENJELASAN NON-TEKNIS UNTUK ORANG AWAM */}
+      <section
+        id="apa-itu-preston"
+        className="max-w-[1280px] mx-auto px-5 sm:px-8 py-14 border-t border-[#E2E8F0] dark:border-[#334155] space-y-8"
+      >
+        <div className="max-w-3xl space-y-2.5">
+          <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#088491] dark:text-[#22D3EE]">
+            Apa Itu PRESTON? · Penjelasan Singkat
+          </span>
+          <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            Dirancang agar mudah dipahami siapa saja, bukan hanya tim IT.
+          </h2>
+          <p className="text-sm sm:text-base text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
+            Bayangkan PRESTON sebagai meja kerja bersama untuk mengurus seluruh
+            perjalanan anak magang di perusahaan — mulai dari wawancara,
+            pembuatan surat resmi, pembagian tugas harian, hingga arsip laporan
+            akhir.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              who: "Untuk Tim HRD & Manajer",
+              title: "Surat Resmi Jadi Otomatis",
+              desc: "Cukup ketik biodata pelamar satu kali. Surat penawaran dan kontrak magang langsung terbuat, disetujui atasan, lalu terkunci agar tidak bisa diubah sembarangan.",
+            },
+            {
+              who: "Untuk Mentor / Pembimbing",
+              title: "Pantau Progres & Cegah Overload",
+              desc: "Lihat daftar pekerjaan anak magang binaan dengan jelas. Jika ada divisi lain menitipkan tugas tambahan, Anda berhak menyetujui atau menolaknya terlebih dahulu.",
+            },
+            {
+              who: "Untuk Pemagang",
+              title: "Tahu Tugas & Kontrak Pribadi",
+              desc: "Unduh surat kontrak, unggah dokumen bertanda tangan, dan geser kartu tugas sesuai progres kerja dari Belum Dikerjakan hingga Selesai.",
+            },
+            {
+              who: "Untuk Karyawan Divisi Lain",
+              title: "Titip Tugas Secara Tertib",
+              desc: "Butuh bantuan pemagang? Ajukan permintaan tugas lewat aplikasi tanpa perlu bingung mencari kontak, dan pantau apakah sudah disetujui Mentornya.",
+            },
+          ].map((card) => (
+            <div
+              key={card.who}
+              className="card-interactive bg-white dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#334155] rounded-[20px] p-5 space-y-2.5"
+            >
+              <span className="inline-block px-3 py-1 rounded-full bg-[#ECFEFF] dark:bg-[#1E293B] text-[11px] font-bold text-[#088491] dark:text-[#22D3EE]">
+                {card.who}
+              </span>
+              <h3 className="font-heading text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                {card.title}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
+                {card.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-white dark:bg-[#0F172A] border border-[#CBD5E1] dark:border-[#334155] rounded-[22px] p-5 sm:p-6">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] mb-4">
+            Cara Kerja Sehari-hari dalam 4 Langkah Sederhana
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              [
+                "1",
+                "Catat Hasil Wawancara",
+                "HRD memasukkan data kandidat. Jika dinyatakan diterima, akun magang otomatis aktif.",
+              ],
+              [
+                "2",
+                "Terbitkan Surat & Kontrak",
+                "Tanpa mengetik ulang, sistem menyiapkan surat penawaran hingga kontrak kerja magang.",
+              ],
+              [
+                "3",
+                "Setujui & Kunci Dokumen",
+                "Setelah disetujui Manajer dan ditandatangani, isi kontrak terkunci rapi sebagai arsip sah.",
+              ],
+              [
+                "4",
+                "Jalankan Tugas & Arsipkan",
+                "Pemagang mengerjakan tugas di papan kerja, dipantau Mentor, lalu menyimpan laporan akhir.",
+              ],
+            ].map(([num, title, desc]) => (
+              <div key={num} className="flex items-start gap-3">
+                <div className="w-7 h-7 rounded-full bg-[#088491] text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  {num}
+                </div>
+                <div className="space-y-1">
+                  <div className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    {title}
+                  </div>
+                  <p className="text-xs text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
+                    {desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 2: INTERACTIVE PIPELINE & LOCK SIMULATOR */}
       <section
         id="simulasi-alur"
@@ -686,11 +794,14 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#088491] dark:text-[#22D3EE]">
-              Simulasi 01 · Alur Rekrutmen &amp; Penguncian Kontrak
+              Simulasi 01 · Dari Wawancara Sampai Kontrak Sah
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold">
-              Uji alur persetujuan, blokir otomatis &amp; audit trail.
+              Uji alur persetujuan, blokir otomatis &amp; catatan riwayat.
             </h2>
+            <p className="text-xs sm:text-sm text-[#334155] dark:text-[#CBD5E1]">
+              Coba klik langkah demi langkah untuk melihat bagaimana pelamar yang lolos otomatis dibuatkan surat kontrak, sedangkan yang tidak lolos langsung terblokir.
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -841,11 +952,14 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#088491] dark:text-[#22D3EE]">
-              Simulasi 02 · Papan Tugas, Validasi Mentor &amp; Mode Polosan
+              Simulasi 02 · Papan Tugas, Persetujuan Mentor &amp; Cetak Hemat Tinta
             </span>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold">
-              Oper balok tugas, atur warna HEX &amp; uji cetak hemat tinta.
+              Geser kartu tugas, beri label warna &amp; uji cetak laporan.
             </h2>
+            <p className="text-xs sm:text-sm text-[#334155] dark:text-[#CBD5E1]">
+              Tarik kartu antar kolom. Jika ada titipan tugas mendadak dari divisi lain, Mentor harus menyetujuinya dulu agar beban kerja anak magang tetap adil.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1133,11 +1247,14 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
       >
         <div className="space-y-2 max-w-2xl">
           <span className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#088491] dark:text-[#22D3EE]">
-            Simulasi 03 · Kontrol Akses &amp; Jalur Program
+            Simulasi 03 · Pembagian Peran Pengguna
           </span>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold">
-            Setiap peran melihat tepat apa yang dibutuhkan.
+            Setiap orang hanya melihat menu sesuai tugasnya.
           </h2>
+          <p className="text-xs sm:text-sm text-[#334155] dark:text-[#CBD5E1]">
+            Pilih salah satu peran di bawah ini untuk melihat apa yang bisa dilakukan masing-masing pengguna di dalam PRESTON.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
