@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: PRESTON — GSI Fleet Bridge API
+  version: 1.0.0
+  description: Kontrak API integrasi loosely-coupled PRESTON <-> DERBY <-> RAHMA.
+
+paths:
+  /api/v1/bridge/clearance:
+    post:
+      summary: Terima event exit-clearance dari DERBY (derby.handover.verified)
+      parameters:
+        - in: header
+          name: X-GSI-Source
+          required: true
+          schema:
+            type: string
+            example: DERBY
+        - in: header
+          name: X-GSI-Timestamp
+          required: true
+          schema:
+            type: string
+            description: Unix epoch seconds (toleransi +/- 300 detik)
+        - in: header
+          name: X-GSI-Event-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: header
+          name: X-GSI-Signature
+          required: true
+          schema:
+            type: string
+            description: HMAC-SHA256 hex dari `${timestamp}.${eventId}.${rawBody}`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventType]
+              properties:
+                eventType:
+                  type: string
+                  enum: [derby.handover.verified]
+                internId:
+                  type: string
+                  format: uuid
+                corporateEmail:
+                  type: string
+                  format: email
+                taskId:
+                  type: string
+                  format: uuid
+                taskCode:
+                  type: string
+                handoverCode:
+                  type: string
+                verifiedByEmail:
+                  type: string
+                  format: email
+                notes:
+                  type: string
+      responses:
+        "200":
+          description: Clearance diproses atau diabaikan secara idempoten
+        "401":
+          description: Signature HMAC-SHA256 tidak valid atau timestamp kedaluwarsa (> 5 menit)
+        "404":
+          description: Peserta magang tidak ditemukan
+
+  /api/v1/bridge/kpi-sync:
+    post:
+      summary: Picu snapshot KPI bulanan PRESTON (divisi HCGA) ke RAHMA
+      security:
+        - cookieAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                period:
+                  type: string
+                  pattern: "^\\d{4}-\\d{2}$"
+                dispatchImmediately:
+                  type: boolean
+      responses:
+        "200":
+          description: Snapshot masuk antrean outbox dan/atau terkirim ke RAHMA
+        "403":
+          description: Hanya ADMIN atau HR_MANAGER
+
+  /api/auth/sso-handoff:
+    post:
+      summary: Buat URL SSO Handoff bertanda tangan HMAC-SHA256 (TTL 60 detik)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target]
+              properties:
+                target:
+                  type: string
+                  enum: [RAHMA, DERBY, PRESTON]
+      responses:
+        "200":
+          description: URL SSO target berhasil dibuat
+
+  /api/auth/sso-consume:
+    get:
+      summary: Verifikasi token SSO 60 detik dan setel cookie sesi PRESTON
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect ke workspace sesuai peran dengan cookie preston_token
+        "401":
+          description: Token tidak valid, kedaluwarsa (> 60 detik), atau akun tidak aktif
