@@ -35,7 +35,8 @@ Aplikasi web **PRESTON** bagi **PT Global Service Indonesia (GSI — Digital Sol
 - **Separation of Core & Integration Layer:** Adapter terpisah untuk penyimpanan (`LocalStorageAdapter` & `SharePointStorageAdapter` via Microsoft Graph API), tanda tangan (`ManualSignatureService` & `PrivySignatureService`), dan notifikasi (`WebhookNotificationService` & `OutboxWorkerService`).
 - **Keamanan & Hardening:** Fail-fast `JWT_SECRET` di produksi, cookie `httpOnly` + `secure`, validasi status aktif akun (`isActive`) + sinkronisasi peran dengan cache 15 detik pada `guard.ts`, security headers global (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`), *sliding-window rate limiter*, serta penyembunyian panel demo di `NODE_ENV=production`.
 - **Optimasi Performa:** `optimizePackageImports` untuk `lucide-react`, kompresi aktif, serta optimasi aset gambar melalui `next/image` (`<Image />`).
-- **Operasional & Monitoring:** Endpoint `GET /api/health` (cek PostgreSQL & StorageAdapter), `POST /api/v1/admin/outbox/process`, dan `ComplianceRouterService` untuk jalur `GSI_REGULER`, `MBKM`, dan `KEMNAKER`.
+- **Operasional & Monitoring:** Endpoint `GET /api/health` (cek PostgreSQL & StorageAdapter), `POST /api/v1/admin/outbox/process`, `ComplianceRouterService` untuk jalur `GSI_REGULER`, `MBKM`, dan `KEMNAKER`, serta **GSI Fleet Bridge** (`HMAC-SHA256` outbox ke DERBY & RAHMA, endpoint `/api/v1/bridge/clearance`, SSO Handoff & App Switcher).
+- **RBAC Terpusat:** Definisi peran, rute beranda, navigasi sidebar, dan proteksi akses halaman dikelola terpusat di `src/lib/rbac.ts`.
 
 ---
 
@@ -113,9 +114,12 @@ npm test
 
 ## Dokumentasi Terkait
 
-- **Panduan Pengguna (PDF Manual):** [docs/PRESTON_USER_MANUAL.pdf](docs/PRESTON_USER_MANUAL.pdf)
+- **Backlog & Roadmap Produk:** [BACKLOG.md](BACKLOG.md)
+- **Panduan Pengguna (Markdown):** [docs/USER_MANUAL.md](docs/USER_MANUAL.md)
+- **Panduan Pengguna (PDF Manual):** [docs/PRESTON_USER_MANUAL.pdf](docs/PRESTON_USER_MANUAL.pdf) *(generate ulang via `npx tsx scripts/generate-manual-pdf.tsx`)*
 - **Checklist & Runbook Go-Live:** [docs/GO_LIVE_CHECKLIST.md](docs/GO_LIVE_CHECKLIST.md)
 - **Akun Dummy & Skenario Uji:** [docs/DUMMY_ACCOUNTS.md](docs/DUMMY_ACCOUNTS.md)
 - **Design Guideline (RAHMA + Figtree):** [docs/DESIGN_GUIDELINE.md](docs/DESIGN_GUIDELINE.md)
 - **Spesifikasi MVP v1:** [specs/001-preston-mvp-v1/spec.md](specs/001-preston-mvp-v1/spec.md)
 - **Spesifikasi Modul Kanban (`002`):** [specs/002-preston-kanban-tasks/spec.md](specs/002-preston-kanban-tasks/spec.md)
+- **Spesifikasi GSI Fleet Bridge (`003`):** [specs/003-gsi-fleet-bridge/spec.md](specs/003-gsi-fleet-bridge/spec.md)
