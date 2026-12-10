@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, FileCheck2, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, FileCheck2, KeyRound, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { getRoleHomePath, ROLE_LIST } from "@/lib/rbac";
 
 const DEMO_ACCOUNTS = ROLE_LIST.map((r) => ({
@@ -20,6 +20,21 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [staffordAuthorizeUrl, setStaffordAuthorizeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/auth/config")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.data?.phase4Enabled && json?.data?.staffordBaseUrl) {
+          const cb = `${window.location.origin}/api/auth/sso-callback`;
+          setStaffordAuthorizeUrl(
+            `${json.data.staffordBaseUrl}/api/sso/authorize?client_id=PRESTON&redirect_uri=${encodeURIComponent(cb)}`
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   async function performLogin(targetEmail: string, targetPassword: string) {
     setError(null);
@@ -186,6 +201,16 @@ export default function LoginPage() {
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
               ) : null}
             </button>
+
+            {staffordAuthorizeUrl ? (
+              <a
+                href={staffordAuthorizeUrl}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[15px] bg-[#4338CA] px-5 text-[13px] font-bold text-white hover:bg-[#3730A3] active:scale-[0.98] transition"
+              >
+                <KeyRound className="w-4 h-4" strokeWidth={1.75} />
+                <span>Masuk dengan STAFFORD (GSI Single Sign-On)</span>
+              </a>
+            ) : null}
           </form>
 
           <p className="mt-6 text-center text-xs font-medium text-[#334155] dark:text-[#CBD5E1]">

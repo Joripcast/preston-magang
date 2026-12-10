@@ -89,6 +89,39 @@ export function GsiFleetAppSwitcher({
   const roleBadges = getFleetRolesForCanonical(canonical);
 
   const probeHealth = useCallback(async () => {
+    try {
+      const mRes = await fetch("/api/v1/fleet/manifest", {
+        signal: AbortSignal.timeout(2200),
+      });
+      if (mRes.ok) {
+        const mJson = (await mRes.json()) as {
+          data?: {
+            apps?: Array<{
+              id: FleetAppMeta["id"];
+              health?: { ok?: boolean };
+            }>;
+          };
+        };
+        const apps = mJson?.data?.apps;
+        if (Array.isArray(apps) && apps.length > 0) {
+          const next: Record<FleetAppMeta["id"], "online" | "offline"> = {
+            RAHMA: "offline",
+            PRESTON: "online",
+            DERBY: "offline",
+          };
+          for (const a of apps) {
+            if (a.id in next) {
+              next[a.id] = a.health?.ok ? "online" : "offline";
+            }
+          }
+          setHealth(next);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to direct /api/health probes
+    }
+
     const urls: FleetUrls = fleetUrls ?? {
       RAHMA: "http://localhost:3456",
       PRESTON: window.location.origin,
