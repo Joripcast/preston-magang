@@ -81,6 +81,19 @@ npm run start
 ```
 Buka `http://localhost:3000` untuk Homepage Interaktif atau `http://localhost:3000/login` untuk masuk.
 
+### 5. Tata Cara Login, Signup & STAFFORD SSO (Phase 4)
+1. **Login via STAFFORD SSO (saat `PRESTON_ROLLOUT_PHASE=4` & `STAFFORD_BASE_URL` aktif):**
+   - Buka `http://localhost:3000/login` lalu klik tombol **"Masuk dengan STAFFORD (GSI Single Sign-On)"** (`#4338CA`).
+   - Browser diarahkan ke `STAFFORD` (`http://localhost:3002/api/sso/authorize?client_id=PRESTON&redirect_uri=...`) lalu kembali ke `/api/auth/sso-callback` dengan token sekali pakai berumur 60 detik.
+2. **Login Lokal (`/login`):**
+   - Masukkan email dan kata sandi; PRESTON mendukung verifikasi hash ganda (`scryptSync` maupun `bcryptjs`) sehingga kredensial yang disinkronkan dari STAFFORD, RAHMA, atau DERBY langsung valid.
+3. **Signup / Pembuatan Akun Baru:**
+   - **Pendaftaran Mandiri (`/register`):** Tersedia untuk pendaftaran akun karyawan/pemagang (sesuai kebijakan aktivasi lingkungan).
+   - **Otomatis dari Rekrutmen:** Saat `HRD` menetapkan kandidat berstatus `DITERIMA` di `/candidates`, akun `INTERN` otomatis dibuat.
+   - **Sinkronisasi Terpusat:** Akun yang dibuat/diubah di **STAFFORD Role Directory** (`:3002/directory`) otomatis disinkronkan ke PRESTON via `POST /api/v1/bridge/identity-sync`.
+4. **GSI Fleet App Switcher & Global Logout:**
+   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta opsi **Keluar Global** (`POST /api/auth/logout?global=1`).
+
 ---
 
 ## Deployment & Go-Live Produksi

@@ -21,6 +21,16 @@ Konfigurasi hak akses dikelola terpusat di `src/lib/rbac.ts`. Setiap pengguna di
 
 Daftar lengkap akun pengujian lokal tersedia di [docs/DUMMY_ACCOUNTS.md](DUMMY_ACCOUNTS.md).
 
+### Tata Cara Login, Signup & STAFFORD SSO (Phase 4)
+1. **Masuk dengan STAFFORD SSO (`PRESTON_ROLLOUT_PHASE=4`):**
+   - Buka `/login` lalu klik **"Masuk dengan STAFFORD (GSI Single Sign-On)"**. Setelah autentikasi di `STAFFORD` (`:3002`), Anda langsung masuk ke workspace PRESTON melalui `/api/auth/sso-callback`.
+2. **Login Lokal (`/login`):**
+   - Masukkan email dan kata sandi. PRESTON mendukung verifikasi hash ganda (`scryptSync` & `bcryptjs`) lintas ekosistem GSI.
+3. **Signup / Pembuatan Akun Baru:**
+   - Akun baru dapat dibuat melalui halaman `/register`, otomatis saat kandidat diputuskan `DITERIMA` oleh `HRD` pada `/candidates`, atau disinkronkan otomatis dari **STAFFORD Role Directory** (`:3002/directory`) melalui `/api/v1/bridge/identity-sync`.
+4. **App Switcher & Global Logout:**
+   - Tekan `Alt+G` (atau `Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta gunakan **Keluar Global** untuk mencabut sesi di seluruh aplikasi.
+
 ---
 
 ## 2. Alur Rekrutmen & E-Dokumen (`C1 → SO1 → PKWT`)

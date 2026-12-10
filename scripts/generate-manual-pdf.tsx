@@ -422,8 +422,14 @@ const ManualDocument = () => (
         <Bullet lead="Pintasan Beranda">
           Klik logo PRESTON atau tombol pill Beranda di kanan atas sidebar (dan tautan Kembali ke Beranda di halaman Login/Daftar) untuk kembali ke halaman utama kapan saja.
         </Bullet>
-        <Bullet lead="Masuk (/login) &amp; Daftar (/register)">
-          Gunakan email &amp; kata sandi korporat atau pemagang untuk masuk. Pada mode development tersedia kartu Akun Demo Simulasi (1-klik masuk). Pendaftaran publik otomatis terkunci ke peran INTERN.
+        <Bullet lead="Masuk (/login) &amp; STAFFORD SSO (Phase 4)">
+          Gunakan email &amp; kata sandi korporat (mendukung verifikasi hash ganda scryptSync dan bcryptjs) atau klik tombol Masuk dengan STAFFORD (GSI Single Sign-On) untuk login terpusat via localhost:3002 menuju /api/auth/sso-callback.
+        </Bullet>
+        <Bullet lead="Pendaftaran Akun Baru (Signup &amp; Sinkronisasi)">
+          Akun baru dapat dibuat melalui /register (terkunci ke peran INTERN), otomatis saat kandidat diputuskan DITERIMA pada /candidates, atau disinkronkan otomatis dari STAFFORD Role Directory (:3002/directory) melalui /api/v1/bridge/identity-sync.
+        </Bullet>
+        <Bullet lead="GSI Fleet App Switcher &amp; Global Logout">
+          Tekan Alt+G (atau Ctrl+K) untuk berpindah ke RAHMA (:3456), DERBY (:3001), atau STAFFORD (:3002) tanpa login ulang, serta gunakan Keluar Global untuk mencabut sesi serentak.
         </Bullet>
       </View>
 
