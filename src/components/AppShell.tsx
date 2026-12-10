@@ -31,7 +31,11 @@ import {
   QuickCommandModal,
   type QuickCommandItem,
 } from "./QuickCommandModal";
-import { GsiFleetAppSwitcher } from "./GsiFleetAppSwitcher";
+import {
+  GsiFleetAppSwitcher,
+  launchFleetSso,
+  type FleetUrls,
+} from "./GsiFleetAppSwitcher";
 import {
   canAccessRoute,
   getAllowedNavItems,
@@ -84,9 +88,13 @@ function formatProfileIdentity(
 
 export function AppShell({
   user,
+  phase4Enabled = false,
+  fleetUrls,
   children,
 }: {
   user: { fullName: string; email: string; role: string };
+  phase4Enabled?: boolean;
+  fleetUrls?: FleetUrls;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -244,6 +252,34 @@ export function AppShell({
           void handleLogout();
         },
       },
+      ...(phase4Enabled
+        ? [
+            {
+              id: "fleet-rahma",
+              label: "Buka RAHMA (SSO)",
+              subtitle: "Pindah ke KPI Governance & Mitigasi PICA",
+              group: "Aksi Cepat" as const,
+              keywords: "gsi fleet sso rahma kpi",
+              onSelect: () => {
+                void launchFleetSso("RAHMA").catch((e) =>
+                  setToastMsg(e instanceof Error ? e.message : "Gagal SSO")
+                );
+              },
+            },
+            {
+              id: "fleet-derby",
+              label: "Buka DERBY (SSO)",
+              subtitle: "Pindah ke Knowledge & Handover Vault",
+              group: "Aksi Cepat" as const,
+              keywords: "gsi fleet sso derby handover",
+              onSelect: () => {
+                void launchFleetSso("DERBY").catch((e) =>
+                  setToastMsg(e instanceof Error ? e.message : "Gagal SSO")
+                );
+              },
+            },
+          ]
+        : []),
     ];
 
     return [...navCmds, ...actionCmds];
@@ -363,13 +399,22 @@ export function AppShell({
             <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
           </button>
 
-          {/* GSI Fleet App Switcher (RAHMA / PRESTON / DERBY) */}
-          <GsiFleetAppSwitcher
-            onError={(msg) => {
-              setToastMsg(msg);
-              window.setTimeout(() => setToastMsg(null), 3000);
-            }}
-          />
+          {/* GSI Fleet App Switcher (Phase 4) */}
+          {phase4Enabled ? (
+            <GsiFleetAppSwitcher
+              userRole={profile.role}
+              fleetUrls={fleetUrls}
+              onError={(msg) => {
+                setToastMsg(msg);
+                window.setTimeout(() => setToastMsg(null), 3000);
+              }}
+              onGlobalLogout={async () => {
+                await fetch("/api/v1/auth/logout?global=1", { method: "POST" });
+                router.push("/login");
+                router.refresh();
+              }}
+            />
+          ) : null}
 
           {/* Quick Command Trigger (Ctrl+K) */}
           <button

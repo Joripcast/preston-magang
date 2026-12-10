@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStorageAdapter } from "@/server/adapters/storage";
 import { prisma } from "@/server/db/prisma";
+import { getPrestonRolloutPhase } from "@/lib/canonical-rbac";
 
 export async function GET() {
   const startedAt = Date.now();
@@ -20,6 +21,8 @@ export async function GET() {
   return NextResponse.json(
     {
       ok: healthy,
+      app: "PRESTON",
+      phase: getPrestonRolloutPhase(),
       status: healthy ? "HEALTHY" : "DEGRADED",
       timestamp: new Date().toISOString(),
       latencyMs: Date.now() - startedAt,

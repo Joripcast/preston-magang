@@ -16,6 +16,23 @@ enum Role {
   ADMIN
 }
 
+enum CanonicalRole {
+  SYSTEM_ADMIN
+  EXECUTIVE_BOD
+  HC_OFFICER
+  DIVISION_MENTOR
+  DIV_STAFF
+  INTERN
+}
+
+enum DivisionCode {
+  OPS
+  COM
+  FIN
+  HCGA
+  ITDT
+}
+
 enum TaskStatus {
   PENDING_VALIDATION
   BACKLOG
@@ -100,8 +117,12 @@ model User {
   role                Role
   jobTitle            String?  @map("job_title") @db.VarChar(120)
   avatarUrl           String?  @map("avatar_url") @db.Text
-  isActive            Boolean  @default(true) @map("is_active")
-  externalEmployeeId  String?  @map("external_employee_id") @db.VarChar(100)
+  isActive            Boolean        @default(true) @map("is_active")
+  canonicalRole       CanonicalRole? @map("canonical_role")
+  divisionCode        DivisionCode?  @map("division_code")
+  pwdSig              String?        @map("pwd_sig") @db.VarChar(32)
+  minTokenIat         BigInt?        @map("min_token_iat")
+  externalEmployeeId  String?        @map("external_employee_id") @db.VarChar(100)
   odooUid             String?  @map("odoo_uid") @db.VarChar(100)
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -381,4 +402,13 @@ model ProcessedBridgeEvent {
   processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
 
   @@map("processed_bridge_events")
+}
+
+model SsoConsumedNonce {
+  jti       String   @id @db.VarChar(64)
+  email     String   @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("sso_consumed_nonces")
 }

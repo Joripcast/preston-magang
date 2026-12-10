@@ -3,6 +3,12 @@ import { created, fail, handleApiError, ok } from "@/lib/api-response";
 import { requireAuth } from "@/server/auth/guard";
 import { AdminService } from "@/server/services/admin.service";
 import { USER_ROLES } from "@/lib/rbac";
+import {
+  isPhase4Enabled,
+  mapPrestonRoleToCanonical,
+} from "@/lib/canonical-rbac";
+import { dispatchIdentitySync } from "@/lib/bridge";
+import { prisma } from "@/server/db/prisma";
 
 const createUserSchema = z.object({
   email: z.string().email(),
@@ -36,6 +42,21 @@ export async function POST(req: Request) {
     }
 
     const user = await AdminService.createUser(parsed.data);
+    if (isPhase4Enabled()) {
+      const createdRow = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { passwordHash: true, pwdSig: true },
+      });
+      void dispatchIdentitySync({
+        email: user.email,
+        fullName: user.fullName,
+        passwordHash: createdRow?.passwordHash,
+        pwdSig: createdRow?.pwdSig ?? undefined,
+        canonicalRole: mapPrestonRoleToCanonical(user.role),
+        isActive: user.isActive,
+        invalidateSessions: false,
+      });
+    }
     return created(user);
   } catch (err) {
     return handleApiError(err);

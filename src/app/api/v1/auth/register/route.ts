@@ -3,9 +3,12 @@ import { getAuthCookieOptions } from "@/lib/cookie-options";
 import { registerSchema } from "@/lib/validators/auth";
 import {
   AUTH_COOKIE_NAME,
+  computePwdSig,
   hashPassword,
   signAuthToken,
 } from "@/server/auth/jwt";
+import { isPhase4Enabled } from "@/lib/canonical-rbac";
+import { dispatchIdentitySync } from "@/lib/bridge";
 import { prisma } from "@/server/db/prisma";
 import { checkRateLimit, getClientIp } from "@/server/security/rate-limit";
 
@@ -43,6 +46,7 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(parsed.data.password);
+    const pwdSig = computePwdSig(passwordHash);
 
     // Role is strictly locked to INTERN on public sign-up
     const user = await prisma.user.create({
@@ -50,7 +54,9 @@ export async function POST(req: Request) {
         email,
         fullName: parsed.data.fullName.trim(),
         passwordHash,
+        pwdSig,
         role: "INTERN",
+        canonicalRole: "INTERN",
         isActive: true,
       },
       select: {
@@ -61,11 +67,24 @@ export async function POST(req: Request) {
       },
     });
 
+    if (isPhase4Enabled()) {
+      void dispatchIdentitySync({
+        email: user.email,
+        fullName: user.fullName,
+        passwordHash,
+        pwdSig,
+        canonicalRole: "INTERN",
+        isActive: true,
+        invalidateSessions: false,
+      });
+    }
+
     const token = await signAuthToken({
       sub: user.id,
       email: user.email,
       role: user.role,
       fullName: user.fullName,
+      pwdSig,
     });
 
     const response = created({ token, user });

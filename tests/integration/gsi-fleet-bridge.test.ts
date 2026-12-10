@@ -212,37 +212,44 @@ describe.skipIf(!runDbTests)(
     });
 
     it("issues 60s SSO handoff URL and consumes valid token into session cookie", async () => {
-      const handoffRes = await postSsoHandoff(
-        new Request("http://localhost/api/auth/sso-handoff", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${staffToken}`,
-          },
-          body: JSON.stringify({ target: "DERBY" }),
-        })
-      );
-      expect(handoffRes.status).toBe(200);
-      const handoffJson = await handoffRes.json();
-      expect(handoffJson.data.expiresInSeconds).toBe(60);
-      expect(handoffJson.data.url).toContain("/api/auth/sso-consume?token=");
+      const prevPhase = process.env.PRESTON_ROLLOUT_PHASE;
+      process.env.PRESTON_ROLLOUT_PHASE = "4";
+      try {
+        const handoffRes = await postSsoHandoff(
+          new Request("http://localhost/api/auth/sso-handoff", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${staffToken}`,
+            },
+            body: JSON.stringify({ target: "DERBY" }),
+          })
+        );
+        expect(handoffRes.status).toBe(200);
+        const handoffJson = await handoffRes.json();
+        expect(handoffJson.data.expiresInSeconds).toBe(60);
+        expect(handoffJson.data.url).toContain("/api/auth/sso-consume?token=");
 
-      // Consume token locally on PRESTON
-      const localToken = signSsoHandoffToken({
-        email: "staff.hc@gsi.co.id",
-        role: "HRD",
-        fullName: "Sari Wijaya",
-        source: "RAHMA",
-        target: "PRESTON",
-      });
-      const consumeRes = await getSsoConsume(
-        new Request(
-          `http://localhost/api/auth/sso-consume?token=${encodeURIComponent(localToken)}`
-        )
-      );
-      expect(consumeRes.status).toBe(307);
-      const setCookie = consumeRes.headers.get("set-cookie") ?? "";
-      expect(setCookie).toContain("preston_token=");
+        // Consume token locally on PRESTON
+        const localToken = signSsoHandoffToken({
+          email: "staff.hc@gsi.co.id",
+          role: "HRD",
+          fullName: "Sari Wijaya",
+          source: "RAHMA",
+          target: "PRESTON",
+        });
+        const consumeRes = await getSsoConsume(
+          new Request(
+            `http://localhost/api/auth/sso-consume?token=${encodeURIComponent(localToken)}`
+          )
+        );
+        expect(consumeRes.status).toBe(307);
+        const setCookie = consumeRes.headers.get("set-cookie") ?? "";
+        expect(setCookie).toContain("preston_token=");
+      } finally {
+        if (prevPhase === undefined) delete process.env.PRESTON_ROLLOUT_PHASE;
+        else process.env.PRESTON_ROLLOUT_PHASE = prevPhase;
+      }
     });
   }
 );

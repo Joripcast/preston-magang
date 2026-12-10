@@ -2,12 +2,18 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { fail, handleApiError, ok } from "@/lib/api-response";
 import { getAuthCookieOptions } from "@/lib/cookie-options";
-import { requireAuth } from "@/server/auth/guard";
+import { clearUserStatusCache, requireAuth } from "@/server/auth/guard";
 import {
   AUTH_COOKIE_NAME,
+  computePwdSig,
   signAuthToken,
   verifyPassword,
 } from "@/server/auth/jwt";
+import {
+  isPhase4Enabled,
+  mapPrestonRoleToCanonical,
+} from "@/lib/canonical-rbac";
+import { dispatchIdentitySync } from "@/lib/bridge";
 import { prisma } from "@/server/db/prisma";
 
 const profilePatchSchema = z.object({
@@ -58,6 +64,8 @@ export async function PATCH(req: Request) {
       avatarUrl?: string | null;
       email?: string;
       passwordHash?: string;
+      pwdSig?: string;
+      minTokenIat?: bigint;
     } = {};
 
     if (parsed.data.fullName !== undefined) {
@@ -98,6 +106,8 @@ export async function PATCH(req: Request) {
         return fail("UNAUTHORIZED", "Kata sandi saat ini tidak sesuai", 401);
       }
       data.passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+      data.pwdSig = computePwdSig(data.passwordHash);
+      data.minTokenIat = BigInt(Date.now());
     }
 
     const updated = await prisma.user.update({
@@ -108,19 +118,43 @@ export async function PATCH(req: Request) {
         email: true,
         fullName: true,
         role: true,
+        canonicalRole: true,
+        divisionCode: true,
         jobTitle: true,
         avatarUrl: true,
+        passwordHash: true,
+        pwdSig: true,
+        isActive: true,
       },
     });
+
+    clearUserStatusCache(updated.id);
+
+    if (isPhase4Enabled()) {
+      void dispatchIdentitySync({
+        email: updated.email,
+        fullName: updated.fullName,
+        ...(data.passwordHash ? { passwordHash: updated.passwordHash } : {}),
+        ...(updated.pwdSig ? { pwdSig: updated.pwdSig } : {}),
+        canonicalRole:
+          updated.canonicalRole ?? mapPrestonRoleToCanonical(updated.role),
+        divisionCode: updated.divisionCode ?? null,
+        avatarUrl: updated.avatarUrl ?? null,
+        isActive: updated.isActive,
+        invalidateSessions: Boolean(data.passwordHash),
+      });
+    }
 
     const token = await signAuthToken({
       sub: updated.id,
       email: updated.email,
       role: updated.role,
       fullName: updated.fullName,
+      pwdSig: updated.pwdSig ?? computePwdSig(updated.passwordHash),
     });
 
-    const res = ok(updated);
+    const { passwordHash: _omitHash, pwdSig: _omitSig, ...safeUpdated } = updated;
+    const res = ok(safeUpdated);
     res.cookies.set(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     return res;
   } catch (err) {

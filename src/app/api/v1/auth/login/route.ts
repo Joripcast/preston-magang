@@ -2,6 +2,7 @@ import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import {
   AUTH_COOKIE_NAME,
+  computePwdSig,
   signAuthToken,
   verifyPassword,
 } from "@/server/auth/jwt";
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
       email: user.email,
       role: user.role,
       fullName: user.fullName,
+      pwdSig: user.pwdSig ?? computePwdSig(user.passwordHash),
     });
 
     const response = ok({

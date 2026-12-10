@@ -169,12 +169,16 @@ export function verifyBridgeSignature(params: {
 }
 
 export interface SsoHandoffClaims {
+  jti?: string;
   sub?: string;
   email: string;
   role: string;
+  canonical_role?: string;
+  division_code?: string | null;
   fullName: string;
   source: string;
   target: "RAHMA" | "PRESTON" | "DERBY";
+  target_app?: "RAHMA" | "PRESTON" | "DERBY";
   iat: number;
   exp: number;
   nonce?: string;
@@ -186,10 +190,13 @@ export function signSsoHandoffToken(
   secret = getBridgeSecret()
 ): string {
   const iat = Math.floor(Date.now() / 1000);
+  const jti = claims.jti ?? claims.nonce ?? crypto.randomUUID();
   const fullClaims: SsoHandoffClaims = {
     ...claims,
+    jti,
     sub: claims.sub ?? claims.email,
-    nonce: claims.nonce ?? crypto.randomBytes(8).toString("hex"),
+    nonce: jti,
+    target_app: claims.target_app ?? claims.target,
     iat,
     exp: iat + ttlSeconds,
   };
@@ -238,4 +245,75 @@ export function verifySsoHandoffToken(
   } catch {
     return { ok: false, reason: "Payload SSO token rusak" };
   }
+}
+
+export async function sendFleetBridgeEvent(
+  targetBaseUrl: string,
+  path: string,
+  payloadObj: Record<string, unknown>,
+  eventId = crypto.randomUUID()
+) {
+  const baseUrl = String(targetBaseUrl || "").trim().replace(/\/+$/, "");
+  const secret = getBridgeSecret();
+  if (!baseUrl || !secret) return { ok: false, skipped: true };
+
+  const rawBody = JSON.stringify(payloadObj);
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const signature = computeBridgeSignature(timestamp, eventId, rawBody, secret);
+
+  try {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-GSI-Source": "PRESTON",
+        "X-GSI-Timestamp": timestamp,
+        "X-GSI-Event-Id": eventId,
+        "X-GSI-Signature": signature,
+      },
+      body: rawBody,
+      signal: AbortSignal.timeout(4000),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}
+
+export async function dispatchIdentitySync(userPayload: {
+  email: string;
+  fullName?: string;
+  passwordHash?: string;
+  pwdSig?: string;
+  canonicalRole: string;
+  divisionCode?: string | null;
+  avatarUrl?: string | null;
+  isActive?: boolean;
+  invalidateSessions?: boolean;
+}) {
+  const targets = [getRahmaBaseUrl(), getDerbyBaseUrl()].filter(Boolean);
+  const eventId = crypto.randomUUID();
+  const payload = { eventType: "user.identity.synced", user: userPayload };
+  return Promise.all(
+    targets.map((url) =>
+      sendFleetBridgeEvent(url, "/api/v1/bridge/identity-sync", payload, eventId)
+    )
+  );
+}
+
+export async function dispatchGlobalLogout(email: string) {
+  const targets = [getRahmaBaseUrl(), getDerbyBaseUrl()].filter(Boolean);
+  const eventId = crypto.randomUUID();
+  const payload = {
+    eventType: "user.session.revoked",
+    user: { email: email.trim().toLowerCase(), revokedAt: Date.now() },
+  };
+  return Promise.all(
+    targets.map((url) =>
+      sendFleetBridgeEvent(url, "/api/v1/bridge/identity-sync", payload, eventId)
+    )
+  );
 }

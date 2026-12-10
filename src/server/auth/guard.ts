@@ -11,16 +11,38 @@ import {
 const USER_STATUS_TTL_MS = 15_000;
 const userStatusCache = new Map<
   string,
-  { isActive: boolean; role: Role; expiresAt: number }
+  {
+    isActive: boolean;
+    role: Role;
+    pwdSig: string | null;
+    minTokenIat: bigint | null;
+    expiresAt: number;
+  }
 >();
 
-async function checkActiveUserStatus(
-  userId: string
-): Promise<{ isActive: boolean; role: Role } | null> {
+export function clearUserStatusCache(userId?: string) {
+  if (userId) {
+    userStatusCache.delete(userId);
+  } else {
+    userStatusCache.clear();
+  }
+}
+
+async function checkActiveUserStatus(userId: string): Promise<{
+  isActive: boolean;
+  role: Role;
+  pwdSig: string | null;
+  minTokenIat: bigint | null;
+} | null> {
   const now = Date.now();
   const cached = userStatusCache.get(userId);
   if (cached && cached.expiresAt > now) {
-    return { isActive: cached.isActive, role: cached.role };
+    return {
+      isActive: cached.isActive,
+      role: cached.role,
+      pwdSig: cached.pwdSig,
+      minTokenIat: cached.minTokenIat,
+    };
   }
 
   if (userStatusCache.size > 2000) {
@@ -32,12 +54,14 @@ async function checkActiveUserStatus(
   try {
     const dbUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { isActive: true, role: true },
+      select: { isActive: true, role: true, pwdSig: true, minTokenIat: true },
     });
     if (!dbUser) return null;
     userStatusCache.set(userId, {
       isActive: dbUser.isActive,
       role: dbUser.role,
+      pwdSig: dbUser.pwdSig,
+      minTokenIat: dbUser.minTokenIat,
       expiresAt: now + USER_STATUS_TTL_MS,
     });
     return dbUser;
@@ -98,6 +122,24 @@ export async function requireAuth(
       throw new DomainError(
         "UNAUTHORIZED",
         "Akun Anda telah dinonaktifkan oleh administrator",
+        401
+      );
+    }
+    if (
+      dbStatus.minTokenIat &&
+      user.iat !== undefined &&
+      BigInt(user.iat) * 1000n < dbStatus.minTokenIat
+    ) {
+      throw new DomainError(
+        "UNAUTHORIZED",
+        "Sesi Anda telah dicabut. Silakan login kembali.",
+        401
+      );
+    }
+    if (user.pwdSig && dbStatus.pwdSig && user.pwdSig !== dbStatus.pwdSig) {
+      throw new DomainError(
+        "UNAUTHORIZED",
+        "Kata sandi akun telah berubah. Silakan login kembali.",
         401
       );
     }
