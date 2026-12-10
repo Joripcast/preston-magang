@@ -27,6 +27,7 @@ export async function POST(req: Request) {
 
     const { target } = parsed.data;
     const token = signSsoHandoffToken({
+      sub: user.sub,
       email: user.email,
       role: user.role,
       fullName: user.fullName,

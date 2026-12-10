@@ -3,23 +3,7 @@ import { prisma } from "@/server/db/prisma";
 import { AUTH_COOKIE_NAME, signAuthToken } from "@/server/auth/jwt";
 import { getAuthCookieOptions } from "@/lib/cookie-options";
 import { verifySsoHandoffToken } from "@/lib/bridge";
-
-function getWorkspacePath(role: string): string {
-  switch (role) {
-    case "INTERN":
-      return "/intern";
-    case "MENTOR":
-      return "/mentor";
-    case "EMPLOYEE":
-      return "/tasks";
-    case "ADMIN":
-      return "/admin";
-    case "HR_MANAGER":
-      return "/analytics";
-    default:
-      return "/candidates";
-  }
-}
+import { getRoleHomePath } from "@/lib/rbac";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -60,7 +44,7 @@ export async function GET(req: Request) {
     fullName: user.fullName,
   });
 
-  const targetUrl = new URL(getWorkspacePath(user.role), req.url);
+  const targetUrl = new URL(getRoleHomePath(user.role), req.url);
   const response = NextResponse.redirect(targetUrl);
   response.cookies.set(AUTH_COOKIE_NAME, jwt, getAuthCookieOptions());
   return response;

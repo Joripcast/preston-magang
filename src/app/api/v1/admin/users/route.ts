@@ -2,12 +2,13 @@ import { z } from "zod";
 import { created, fail, handleApiError, ok } from "@/lib/api-response";
 import { requireAuth } from "@/server/auth/guard";
 import { AdminService } from "@/server/services/admin.service";
+import { USER_ROLES } from "@/lib/rbac";
 
 const createUserSchema = z.object({
   email: z.string().email(),
   fullName: z.string().min(2),
   password: z.string().min(8),
-  role: z.enum(["HRD", "HR_MANAGER", "MENTOR", "INTERN", "EMPLOYEE", "ADMIN"]),
+  role: z.enum(USER_ROLES),
 });
 
 export async function GET(req: Request) {

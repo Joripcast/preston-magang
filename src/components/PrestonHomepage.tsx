@@ -25,6 +25,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { getContrastTextColor } from "@/lib/color-contrast";
+import { getRoleHomePath, ROLE_LIST } from "@/lib/rbac";
 
 interface InitialUser {
   fullName: string;
@@ -82,60 +83,10 @@ const INITIAL_SIM_TASKS: SimTask[] = [
 
 const HEX_SWATCHES = ["#088491", "#0D9488", "#F68400", "#7C3AED", "#FEF08A", "#0F172A"];
 
-const ROLE_CARDS = [
-  {
-    role: "HRD",
-    label: "Staff HC",
-    summary: "Input data kandidat 1x, putuskan interview, buat draf penawaran & kontrak, serta verifikasi tanda tangan.",
-    modules: ["Kandidat & Interview", "Offering Letter", "Kontrak Magang", "Analitik HC", "Kanban & Tugas"],
-  },
-  {
-    role: "HR_MANAGER",
-    label: "Head HC",
-    summary: "Meninjau dan menyetujui dokumen penawaran & kontrak (otomatis mengunci edit), serta memantau SLA tim.",
-    modules: ["Offering Letter", "Kontrak Magang", "Analitik HC", "Kanban & Tugas"],
-  },
-  {
-    role: "MENTOR",
-    label: "Tech Mentor",
-    summary: "Mengelola tugas pemagang binaan, mengkustomisasi warna HEX, dan menyetujui/menolak tugas Ad-Hoc.",
-    modules: ["Kanban & Tugas", "Pemagang Binaan", "Validasi Ad-Hoc"],
-  },
-  {
-    role: "INTERN",
-    label: "Pemagang",
-    summary: "Mengunduh penawaran & kontrak pribadi, mengunggah dokumen bertanda tangan, dan menggeser progres tugas.",
-    modules: ["Portal Pemagang", "Kanban & Tugas Pribadi"],
-  },
-  {
-    role: "EMPLOYEE",
-    label: "Staff Lintas Divisi",
-    summary: "Mengajukan permintaan tugas Ad-Hoc ke papan pemagang dan memantau status persetujuan mentor.",
-    modules: ["Ajukan Tugas Ad-Hoc", "Pantau Status Validasi"],
-  },
-  {
-    role: "ADMIN",
-    label: "IT Admin",
-    summary: "Mengelola akun pengguna & peran akses, mengatur jalur program magang, dan memeriksa log audit sistem.",
-    modules: ["Administrasi Sistem", "Jalur Program", "Log Audit Outbox"],
-  },
-] as const;
+const ROLE_CARDS = ROLE_LIST;
 
 function getWorkspaceHref(role?: string) {
-  switch (role) {
-    case "INTERN":
-      return "/intern";
-    case "MENTOR":
-      return "/mentor";
-    case "EMPLOYEE":
-      return "/tasks";
-    case "ADMIN":
-      return "/admin";
-    case "HR_MANAGER":
-      return "/analytics";
-    default:
-      return "/candidates";
-  }
+  return getRoleHomePath(role);
 }
 
 export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | null }) {

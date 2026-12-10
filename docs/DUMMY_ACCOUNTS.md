@@ -24,7 +24,7 @@ Dokumen ini berisi daftar akun *seed* bawaan yang dibuat oleh [prisma/seed.ts](.
 | `MENTOR` | Rina Kusuma (Data & AI Mentor) | `mentor.data@gsi.co.id` | `Preston@2026!` | `/mentor` | Melihat daftar pemagang binaan divisi Data & AI Analytics |
 | `MENTOR` | Dimas Nugroho (Product & UI/UX Mentor) | `mentor.design@gsi.co.id` | `Preston@2026!` | `/mentor` | Melihat daftar pemagang binaan divisi Product & UI/UX Design |
 | `MENTOR` | Hendra Wijaya (Cloud & Infra Mentor) | `mentor.infra@gsi.co.id` | `Preston@2026!` | `/mentor` | Melihat daftar pemagang binaan divisi Infrastructure & Cloud & validasi tugas ad-hoc |
-| `EMPLOYEE` | Operasional Staff GSI | `employee.ops@gsi.co.id` | `Preston@2026!` | `/tasks` | Mengajukan permintaan tugas ad-hoc lintas divisi (`PENDING_VALIDATION`) ke papan Kanban pemagang |
+| `EMPLOYEE` | Rizal Hidayat (Staff Operasional) | `employee.ops@gsi.co.id` | `Preston@2026!` | `/tasks` | Mengajukan permintaan tugas ad-hoc lintas divisi (`PENDING_VALIDATION`) ke papan Kanban pemagang |
 | `ADMIN` | IT Administrator GSI | `admin@gsi.co.id` | `Preston@2026!` | `/admin` | Manajemen user & role, konfigurasi `program_tracks`, monitor `audit_events` & status `StorageAdapter` |
 
 ---

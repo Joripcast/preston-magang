@@ -5,45 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, FileCheck2, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { getRoleHomePath, ROLE_LIST } from "@/lib/rbac";
 
-const DEMO_ACCOUNTS = [
-  {
-    role: "HRD",
-    label: "Staff HC",
-    email: "staff.hc@gsi.co.id",
-    desc: "Kandidat, Penawaran, Kontrak & Tugas",
-  },
-  {
-    role: "HR_MANAGER",
-    label: "Head HC",
-    email: "head.hc@gsi.co.id",
-    desc: "Approval Dokumen & Analitik",
-  },
-  {
-    role: "MENTOR",
-    label: "Tech Mentor",
-    email: "mentor.digital@gsi.co.id",
-    desc: "Validasi Ad-Hoc & Pemagang",
-  },
-  {
-    role: "EMPLOYEE",
-    label: "Staff Divisi",
-    email: "employee.ops@gsi.co.id",
-    desc: "Ajukan Tugas Ad-Hoc Lintas Divisi",
-  },
-  {
-    role: "INTERN",
-    label: "Pemagang",
-    email: "aulia.rahmawati@itb.ac.id",
-    desc: "Portal Dokumen & Board Tugas",
-  },
-  {
-    role: "ADMIN",
-    label: "IT Admin",
-    email: "admin@gsi.co.id",
-    desc: "Manajemen User & Audit Events",
-  },
-] as const;
+const DEMO_ACCOUNTS = ROLE_LIST.map((r) => ({
+  role: r.role,
+  label: r.label,
+  email: r.demoEmail,
+  desc: r.demoDesc,
+}));
 
 export default function LoginPage() {
   const router = useRouter();
@@ -69,13 +38,8 @@ export default function LoginPage() {
         return;
       }
 
-      const role = json.data?.user?.role as string;
-      if (role === "INTERN") router.push("/intern");
-      else if (role === "MENTOR") router.push("/mentor");
-      else if (role === "EMPLOYEE") router.push("/tasks");
-      else if (role === "ADMIN") router.push("/admin");
-      else if (role === "HR_MANAGER") router.push("/analytics");
-      else router.push("/candidates");
+      const role = json.data?.user?.role as string | undefined;
+      router.push(getRoleHomePath(role));
       router.refresh();
     } catch {
       setError("Gagal terhubung ke server autentikasi PRESTON");

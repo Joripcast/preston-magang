@@ -169,6 +169,7 @@ export function verifyBridgeSignature(params: {
 }
 
 export interface SsoHandoffClaims {
+  sub?: string;
   email: string;
   role: string;
   fullName: string;
@@ -176,6 +177,7 @@ export interface SsoHandoffClaims {
   target: "RAHMA" | "PRESTON" | "DERBY";
   iat: number;
   exp: number;
+  nonce?: string;
 }
 
 export function signSsoHandoffToken(
@@ -186,6 +188,8 @@ export function signSsoHandoffToken(
   const iat = Math.floor(Date.now() / 1000);
   const fullClaims: SsoHandoffClaims = {
     ...claims,
+    sub: claims.sub ?? claims.email,
+    nonce: claims.nonce ?? crypto.randomBytes(8).toString("hex"),
     iat,
     exp: iat + ttlSeconds,
   };

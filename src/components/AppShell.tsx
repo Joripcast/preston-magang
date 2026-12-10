@@ -32,97 +32,14 @@ import {
   type QuickCommandItem,
 } from "./QuickCommandModal";
 import { GsiFleetAppSwitcher } from "./GsiFleetAppSwitcher";
+import {
+  canAccessRoute,
+  getAllowedNavItems,
+  getRoleHomePath,
+  type NavIconName,
+} from "@/lib/rbac";
 
-interface NavItem {
-  href: string;
-  label: string;
-  subtitle: string;
-  roles: string[];
-  icon:
-    | "users"
-    | "ol"
-    | "contract"
-    | "analytics"
-    | "kanban"
-    | "mentor"
-    | "intern"
-    | "admin";
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    href: "/candidates",
-    label: "Kandidat & Interview",
-    subtitle: "Input kandidat & keputusan lulus",
-    roles: ["HRD", "HR_MANAGER", "ADMIN"],
-    icon: "users",
-  },
-  {
-    href: "/offering-letters",
-    label: "Offering Letter",
-    subtitle: "Buat, setujui & tanda tangani OL",
-    roles: ["HRD", "HR_MANAGER", "ADMIN"],
-    icon: "ol",
-  },
-  {
-    href: "/contracts",
-    label: "Kontrak Magang",
-    subtitle: "Terbitkan, kunci & arsip kontrak",
-    roles: ["HRD", "HR_MANAGER", "ADMIN"],
-    icon: "contract",
-  },
-  {
-    href: "/analytics",
-    label: "Analitik HC",
-    subtitle: "SLA, Rasio & Early Warning",
-    roles: ["HRD", "HR_MANAGER"],
-    icon: "analytics",
-  },
-  {
-    href: "/tasks",
-    label: "Kanban & Tugas",
-    subtitle: "Oper Balok & Delegasi Ad-Hoc",
-    roles: ["HRD", "HR_MANAGER", "MENTOR", "INTERN", "EMPLOYEE", "ADMIN"],
-    icon: "kanban",
-  },
-  {
-    href: "/archives",
-    label: "Arsip Pengetahuan",
-    subtitle: "Repositori Riset & Laporan",
-    roles: ["HRD", "HR_MANAGER", "MENTOR", "EMPLOYEE", "ADMIN"],
-    icon: "ol",
-  },
-  {
-    href: "/mentor",
-    label: "Pemagang Binaan",
-    subtitle: "Progres & Arsip Pengetahuan",
-    roles: ["MENTOR"],
-    icon: "mentor",
-  },
-  {
-    href: "/intern",
-    label: "Portal Pemagang",
-    subtitle: "Dokumen Saya & Status Magang",
-    roles: ["INTERN"],
-    icon: "intern",
-  },
-  {
-    href: "/admin",
-    label: "Administrasi Sistem",
-    subtitle: "User, RBAC & Audit Outbox",
-    roles: ["ADMIN"],
-    icon: "admin",
-  },
-  {
-    href: "/admin/tracks",
-    label: "Jalur Program",
-    subtitle: "Policy & Compliance Router",
-    roles: ["ADMIN"],
-    icon: "admin",
-  },
-];
-
-function NavIcon({ name }: { name: NavItem["icon"] }) {
+function NavIcon({ name }: { name: NavIconName }) {
   const cls = "w-4 h-4 shrink-0";
   switch (name) {
     case "users":
@@ -248,9 +165,20 @@ export function AppShell({
   }
 
   const visibleNav = useMemo(
-    () => NAV_ITEMS.filter((item) => item.roles.includes(profile.role)),
+    () => getAllowedNavItems(profile.role),
     [profile.role]
   );
+
+  const isRouteAllowed = useMemo(
+    () => canAccessRoute(profile.role, pathname),
+    [profile.role, pathname]
+  );
+
+  useEffect(() => {
+    if (!isRouteAllowed) {
+      router.replace(getRoleHomePath(profile.role));
+    }
+  }, [isRouteAllowed, profile.role, router]);
 
   const quickCommands = useMemo<QuickCommandItem[]>(() => {
     const navCmds: QuickCommandItem[] = [
@@ -560,7 +488,13 @@ export function AppShell({
           key={pathname}
           className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
         >
-          {children}
+          {isRouteAllowed ? (
+            children
+          ) : (
+            <div className="rounded-[15px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-6 text-sm font-semibold text-[#334155] dark:text-[#CBD5E1]">
+              Mengalihkan ke workspace sesuai peran Anda...
+            </div>
+          )}
         </div>
       </main>
 

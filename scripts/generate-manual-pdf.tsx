@@ -719,7 +719,7 @@ const ManualDocument = () => (
               "Preston@2026!",
             ],
             [
-              "Operasional Staff",
+              "Rizal Hidayat",
               "employee.ops@gsi.co.id",
               "EMPLOYEE",
               "Preston@2026!",
