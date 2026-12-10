@@ -28,6 +28,7 @@ services:
       NODE_ENV: production
       NEXT_PUBLIC_ENABLE_DEMO_LOGIN: "false"
       STORAGE_ROOT: /app/storage
+      DATABASE_URL: postgresql://${POSTGRES_USER:-preston_app}:${POSTGRES_PASSWORD:-change_me_db_password}@postgres:5432/${POSTGRES_DB:-preston_prod}?schema=public
     volumes:
       - preston_storage:/app/storage
     ports:

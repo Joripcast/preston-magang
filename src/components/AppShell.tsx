@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowUp,
   BarChart3,
   ChevronRight,
   FileSignature,
@@ -13,16 +15,22 @@ import {
   LogOut,
   Menu,
   Moon,
+  Search,
   Shield,
   Sun,
   Users,
   UserCheck,
+  WifiOff,
   X,
 } from "lucide-react";
 import {
   AccountSettingsModal,
   type ProfileUserState,
 } from "./AccountSettingsModal";
+import {
+  QuickCommandModal,
+  type QuickCommandItem,
+} from "./QuickCommandModal";
 
 interface NavItem {
   href: string;
@@ -169,11 +177,39 @@ export function AppShell({
   const [darkMode, setDarkMode] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
   const [profile, setProfile] = useState<ProfileUserState>({
     fullName: user.fullName,
     email: user.email,
     role: user.role,
   });
+
+  useEffect(() => {
+    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    const onOnline = () => {
+      setIsOnline(true);
+      setToastMsg("Koneksi jaringan tersambung kembali.");
+      window.setTimeout(() => setToastMsg(null), 2600);
+    };
+    const onOffline = () => setIsOnline(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setQuickOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("preston_theme");
@@ -210,9 +246,80 @@ export function AppShell({
     setTimeout(() => setToastMsg(null), 2600);
   }
 
-  const visibleNav = NAV_ITEMS.filter((item) =>
-    item.roles.includes(profile.role)
+  const visibleNav = useMemo(
+    () => NAV_ITEMS.filter((item) => item.roles.includes(profile.role)),
+    [profile.role]
   );
+
+  const quickCommands = useMemo<QuickCommandItem[]>(() => {
+    const navCmds: QuickCommandItem[] = [
+      {
+        id: "nav-home",
+        label: "Beranda & Simulasi Utama",
+        subtitle: "Kembali ke halaman utama (/)",
+        group: "Navigasi",
+        keywords: "home landing simulasi beranda",
+        icon: "home",
+        onSelect: () => router.push("/"),
+      },
+      ...visibleNav.map((item) => ({
+        id: `nav-${item.href}`,
+        label: item.label,
+        subtitle: item.subtitle,
+        group: "Navigasi" as const,
+        keywords: item.href,
+        onSelect: () => router.push(item.href),
+      })),
+    ];
+
+    const actionCmds: QuickCommandItem[] = [
+      {
+        id: "act-theme",
+        label: darkMode ? "Aktifkan Mode Terang (Light)" : "Aktifkan Mode Malam (Dark)",
+        subtitle: "Ganti tampilan tema antarmuka",
+        group: "Aksi Cepat",
+        keywords: "theme dark light malam terang",
+        icon: darkMode ? "theme-light" : "theme-dark",
+        onSelect: () => applyTheme(!darkMode),
+      },
+      {
+        id: "act-settings",
+        label: "Buka Pengaturan Akun & Avatar",
+        subtitle: "Ubah foto profil, nama, kata sandi, atau backup JSON",
+        group: "Aksi Cepat",
+        keywords: "profile settings avatar password",
+        icon: "settings",
+        onSelect: () => setSettingsOpen(true),
+      },
+      {
+        id: "act-copy-email",
+        label: "Salin Email Sesi Aktif",
+        subtitle: profile.email,
+        group: "Aksi Cepat",
+        keywords: "copy email",
+        icon: "copy",
+        onSelect: () => {
+          void navigator.clipboard?.writeText(profile.email);
+          setToastMsg(`Email ${profile.email} disalin ke clipboard.`);
+          window.setTimeout(() => setToastMsg(null), 2400);
+        },
+      },
+      {
+        id: "act-logout",
+        label: "Keluar dari Sesi",
+        subtitle: "Akhiri sesi login dengan aman",
+        group: "Aksi Cepat",
+        keywords: "logout signout keluar",
+        icon: "logout",
+        onSelect: () => {
+          void handleLogout();
+        },
+      },
+    ];
+
+    return [...navCmds, ...actionCmds];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleNav, darkMode, profile.email]);
   const { displayName, displaySubtitle } = formatProfileIdentity(
     profile.fullName || profile.email,
     profile.jobTitle,
@@ -231,9 +338,12 @@ export function AppShell({
       <header className="no-print lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] border-b border-[#E2E8F0] dark:border-[#334155] transition-colors">
         <div className="flex items-center gap-2.5">
           <Link href="/" title="Ke Beranda PRESTON" className="flex items-center">
-            <img
+            <Image
               src="/images/preston-logo.png"
               alt="Preston"
+              width={96}
+              height={24}
+              priority
               className="h-6 w-auto object-contain dark:brightness-150"
             />
           </Link>
@@ -269,9 +379,12 @@ export function AppShell({
               title="Ke Beranda / Landing Page"
               className="flex flex-col gap-1 group"
             >
-              <img
+              <Image
                 src="/images/preston-logo.png"
                 alt="Preston"
+                width={112}
+                height={28}
+                priority
                 className="h-7 w-auto self-start object-contain dark:brightness-150 group-hover:opacity-85 transition"
               />
               <div className="text-[11px] font-semibold text-[#334155] dark:text-[#CBD5E1]">
@@ -297,9 +410,12 @@ export function AppShell({
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-full overflow-hidden border border-[#088491] dark:border-[#22D3EE] bg-[#088491] text-white flex items-center justify-center font-heading text-xs font-bold shrink-0">
                 {profile.avatarUrl ? (
-                  <img
+                  <Image
                     src={profile.avatarUrl}
                     alt={profile.fullName}
+                    width={40}
+                    height={40}
+                    unoptimized
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -316,6 +432,21 @@ export function AppShell({
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
+          </button>
+
+          {/* Quick Command Trigger (Ctrl+K) */}
+          <button
+            type="button"
+            onClick={() => setQuickOpen(true)}
+            className="btn-tactile w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[14px] bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] hover:border-[#088491] dark:hover:border-[#22D3EE] text-[12px] text-[#475569] dark:text-[#CBD5E1] transition cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 font-semibold truncate">
+              <Search className="w-3.5 h-3.5 text-[#088491] dark:text-[#22D3EE] shrink-0" />
+              Cari Cepat...
+            </span>
+            <kbd className="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-white dark:bg-[#0F172A] border border-[#CBD5E1] dark:border-[#475569] text-[#64748B] dark:text-[#94A3B8]">
+              Ctrl K
+            </kbd>
           </button>
 
           {/* Navigation Cards */}
@@ -402,7 +533,20 @@ export function AppShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 lg:h-[100dvh] lg:overflow-y-auto">
+      <main
+        ref={mainRef}
+        onScroll={(e) => {
+          const top = e.currentTarget.scrollTop;
+          setShowScrollTop(top > 320);
+        }}
+        className="flex-1 min-w-0 lg:h-[100dvh] lg:overflow-y-auto"
+      >
+        {!isOnline ? (
+          <div className="no-print bg-[#FEF2F2] dark:bg-[#450A0A] border-b border-[#FECACA] dark:border-[#991B1B] px-4 py-2 text-[12px] font-semibold text-[#B91C1C] dark:text-[#FCA5A5] flex items-center justify-center gap-2">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" />
+            <span>Koneksi jaringan terputus. Perubahan tidak dapat disimpan hingga terhubung kembali.</span>
+          </div>
+        ) : null}
         <div
           key={pathname}
           className="animate-page-enter max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
@@ -410,6 +554,25 @@ export function AppShell({
           {children}
         </div>
       </main>
+
+      {showScrollTop ? (
+        <button
+          type="button"
+          onClick={() => mainRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+          title="Kembali ke atas"
+          aria-label="Kembali ke atas"
+          className="no-print btn-tactile animate-scale-pop fixed bottom-5 left-5 lg:left-auto lg:right-5 z-40 w-10 h-10 rounded-full bg-[#088491] hover:bg-[#066B76] text-white shadow-lg flex items-center justify-center cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      ) : null}
+
+      <QuickCommandModal
+        open={quickOpen}
+        darkMode={darkMode}
+        onClose={() => setQuickOpen(false)}
+        items={quickCommands}
+      />
 
       {/* Account Settings Modal */}
       {settingsOpen ? (

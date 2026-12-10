@@ -71,11 +71,7 @@ export async function PATCH(
       );
     }
 
-    const updated = await OfferingLetterService.updateDraft(
-      id,
-      parsed.data,
-      user.sub
-    );
+    const updated = await OfferingLetterService.updateDraft(id, parsed.data);
     return ok(updated);
   } catch (err) {
     return handleApiError(err);

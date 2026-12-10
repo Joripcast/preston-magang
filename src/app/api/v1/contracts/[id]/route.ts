@@ -75,11 +75,7 @@ export async function PATCH(
       );
     }
 
-    const updated = await ContractService.updateDraft(
-      id,
-      parsed.data,
-      user.sub
-    );
+    const updated = await ContractService.updateDraft(id, parsed.data);
     return ok(updated);
   } catch (err) {
     return handleApiError(err);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -290,9 +291,12 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
       <header className="sticky top-0 z-40 bg-white dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-[#334155]">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center shrink-0">
-            <img
+            <Image
               src="/images/preston-logo.png"
               alt="Preston"
+              width={112}
+              height={28}
+              priority
               className="h-7 w-auto object-contain dark:brightness-150"
             />
           </Link>
@@ -422,9 +426,11 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
           {/* App-Frame Top Bar */}
           <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <img
+              <Image
                 src="/images/preston-logo.png"
                 alt="Preston"
+                width={80}
+                height={20}
                 className="h-5 w-auto object-contain dark:brightness-150"
               />
               <span className="text-xs font-mono-code font-bold text-[#334155] dark:text-[#CBD5E1]">
@@ -1234,9 +1240,11 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         <footer className="border-t border-[#E2E8F0] dark:border-[#334155]">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-4 space-y-4">
-              <img
+              <Image
                 src="/images/preston-logo.png"
                 alt="Preston"
+                width={112}
+                height={28}
                 className="h-7 w-auto object-contain dark:brightness-150"
               />
               <p className="text-xs sm:text-[13px] font-medium text-[#334155] dark:text-[#CBD5E1] leading-relaxed max-w-xs">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShieldCheck, UserPlus } from "lucide-react";
@@ -55,9 +56,12 @@ export default function RegisterPage() {
         <div>
           <div className="mb-6">
             <Link href="/" title="Ke Beranda PRESTON" className="inline-block hover:opacity-85 transition">
-              <img
+              <Image
                 src="/images/preston-logo.png"
                 alt="Preston"
+                width={144}
+                height={36}
+                priority
                 className="h-9 w-auto object-contain brightness-150"
               />
             </Link>

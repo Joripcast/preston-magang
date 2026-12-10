@@ -139,11 +139,7 @@ export class OfferingLetterService {
     });
   }
 
-  static async updateDraft(
-    id: string,
-    input: DocumentDraftUpdateInput,
-    _actorId: string
-  ) {
+  static async updateDraft(id: string, input: DocumentDraftUpdateInput) {
     const ol = await prisma.offeringLetter.findUnique({ where: { id } });
     if (!ol) {
       throw new DomainError("NOT_FOUND", "Offering Letter tidak ditemukan", 404);

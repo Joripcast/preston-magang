@@ -153,11 +153,7 @@ export class ContractService {
     });
   }
 
-  static async updateDraft(
-    id: string,
-    input: DocumentDraftUpdateInput,
-    _actorId: string
-  ) {
+  static async updateDraft(id: string, input: DocumentDraftUpdateInput) {
     const contract = await prisma.contract.findUnique({ where: { id } });
     if (!contract) {
       throw new DomainError("NOT_FOUND", "Kontrak tidak ditemukan", 404);
