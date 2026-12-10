@@ -9,6 +9,7 @@ import type { DocumentSnapshot } from "@/server/pdf/document-pdf";
 import { AuditService } from "./audit.service";
 import { CodeGeneratorService } from "./code-generator.service";
 import { PdfGeneratorService } from "./pdf-generator.service";
+import { getDerbyBaseUrl } from "@/lib/bridge";
 
 export class ContractService {
   static assertNotLocked(contract: {
@@ -229,7 +230,28 @@ export class ContractService {
   ) {
     const contract = await prisma.contract.findUnique({
       where: { id },
-      include: { offeringLetter: { select: { code: true } } },
+      include: {
+        intern: {
+          include: {
+            user: { select: { email: true, fullName: true } },
+            mentor: { select: { id: true, email: true, fullName: true } },
+          },
+        },
+        offeringLetter: {
+          include: {
+            interview: {
+              include: {
+                candidate: {
+                  include: {
+                    track: { select: { code: true } },
+                    mentor: { select: { id: true, email: true, fullName: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
     if (!contract) {
       throw new DomainError("NOT_FOUND", "Kontrak tidak ditemukan", 404);
@@ -307,6 +329,36 @@ export class ContractService {
           code: contract.code,
           fileUrl: stored.fileUrl,
           storageProvider: stored.provider,
+        },
+      });
+
+      const candidate = contract.offeringLetter.interview.candidate;
+      const mentor = contract.intern?.mentor ?? candidate.mentor;
+      await tx.outboxEvent.create({
+        data: {
+          eventType: "preston.contract.locked",
+          targetApp: "DERBY",
+          targetUrl: `${getDerbyBaseUrl()}/api/v1/bridge/handovers/provision`,
+          entityType: "CONTRACT",
+          entityId: contract.id,
+          payload: {
+            eventType: "preston.contract.locked",
+            contractId: contract.id,
+            contractCode: contract.code,
+            startDate: contract.startDate.toISOString().slice(0, 10),
+            endDate: contract.endDate.toISOString().slice(0, 10),
+            intern: {
+              internId: contract.intern?.id ?? null,
+              candidateId: candidate.id,
+              fullName: contract.intern?.user.fullName ?? candidate.fullName,
+              corporateEmail: contract.intern?.user.email ?? candidate.email,
+              division: candidate.division,
+              trackCode: candidate.track.code,
+              mentorId: mentor.id,
+              mentorName: mentor.fullName,
+              mentorEmail: mentor.email,
+            },
+          },
         },
       });
 

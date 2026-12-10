@@ -31,6 +31,7 @@ import {
   QuickCommandModal,
   type QuickCommandItem,
 } from "./QuickCommandModal";
+import { GsiFleetAppSwitcher } from "./GsiFleetAppSwitcher";
 
 interface NavItem {
   href: string;
@@ -433,6 +434,14 @@ export function AppShell({
             </div>
             <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
           </button>
+
+          {/* GSI Fleet App Switcher (RAHMA / PRESTON / DERBY) */}
+          <GsiFleetAppSwitcher
+            onError={(msg) => {
+              setToastMsg(msg);
+              window.setTimeout(() => setToastMsg(null), 3000);
+            }}
+          />
 
           {/* Quick Command Trigger (Ctrl+K) */}
           <button

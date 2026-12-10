@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer", "bcryptjs"],
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    cpus: 1,
+    workerThreads: false,
   },
   async headers() {
     return [

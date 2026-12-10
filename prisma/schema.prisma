@@ -83,6 +83,7 @@ enum AuditEventType {
   TASK_AD_HOC_VALIDATED
   TASK_AD_HOC_REJECTED
   TASK_STATUS_CHANGED
+  EXIT_CLEARANCE_VERIFIED
 }
 
 enum AuditProcessStatus {
@@ -267,9 +268,11 @@ model Intern {
   mentorId           String   @map("mentor_id") @db.Uuid
   status             String   @default("ONBOARDING") @db.VarChar(30)
   externalEmployeeId String?  @map("external_employee_id") @db.VarChar(100)
-  odooUid            String?  @map("odoo_uid") @db.VarChar(100)
-  finalArchiveUrl    String?  @map("final_archive_url") @db.Text
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  odooUid             String?   @map("odoo_uid") @db.VarChar(100)
+  finalArchiveUrl     String?   @map("final_archive_url") @db.Text
+  exitClearanceStatus String    @default("PENDING") @map("exit_clearance_status") @db.VarChar(30)
+  exitClearedAt       DateTime? @map("exit_cleared_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user      User      @relation("InternUser", fields: [userId], references: [id])
@@ -346,4 +349,34 @@ model Archive {
   creator User @relation("CreatedArchives", fields: [createdBy], references: [id])
 
   @@map("archives")
+}
+
+// GSI Fleet Bridge (003-gsi-fleet-bridge)
+model OutboxEvent {
+  id          String             @id @default(uuid()) @db.Uuid
+  eventType   String             @map("event_type") @db.VarChar(100)
+  targetApp   String             @map("target_app") @db.VarChar(30)
+  targetUrl   String             @map("target_url") @db.Text
+  entityType  String             @map("entity_type") @db.VarChar(50)
+  entityId    String             @map("entity_id") @db.VarChar(100)
+  payload     Json               @db.JsonB
+  status      AuditProcessStatus @default(PENDING)
+  attempts    Int                @default(0)
+  lastError   String?            @map("last_error") @db.Text
+  processedAt DateTime?          @map("processed_at") @db.Timestamptz(6)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@index([eventType, entityId])
+  @@map("outbox_events")
+}
+
+model ProcessedBridgeEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventId     String   @unique @map("event_id") @db.VarChar(100)
+  source      String   @db.VarChar(30)
+  eventType   String   @map("event_type") @db.VarChar(100)
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@map("processed_bridge_events")
 }
