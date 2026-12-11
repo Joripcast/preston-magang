@@ -18,7 +18,8 @@ export type NavIconName =
   | "kanban"
   | "mentor"
   | "intern"
-  | "admin";
+  | "admin"
+  | "export";
 
 export interface RoleDefinition {
   role: UserRole;
@@ -168,6 +169,13 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     subtitle: "Repositori Riset & Laporan",
     roles: ["HRD", "HR_MANAGER", "BOD", "MENTOR", "EMPLOYEE", "ADMIN"],
     icon: "ol",
+  },
+  {
+    href: "/compliance-export",
+    label: "Ekspor MBKM & Kemnaker",
+    subtitle: "Rekap Excel/CSV & PDF Portal",
+    roles: ["HRD", "HR_MANAGER", "BOD", "MENTOR", "ADMIN"],
+    icon: "export",
   },
   {
     href: "/mentor",

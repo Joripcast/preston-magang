@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRight, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -14,6 +14,21 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [staffordAuthorizeUrl, setStaffordAuthorizeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/auth/config")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.data?.phase4Enabled && json?.data?.staffordBaseUrl) {
+          const cb = `${window.location.origin}/api/auth/sso-callback`;
+          setStaffordAuthorizeUrl(
+            `${json.data.staffordBaseUrl}/api/sso/authorize?client_id=PRESTON&redirect_uri=${encodeURIComponent(cb)}`
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -62,6 +77,7 @@ export default function RegisterPage() {
                 width={144}
                 height={36}
                 priority
+                unoptimized
                 className="h-9 w-auto object-contain brightness-150"
               />
             </Link>
@@ -99,17 +115,45 @@ export default function RegisterPage() {
           </div>
           <div className="mb-7">
             <p className="text-xs font-mono-code uppercase tracking-wider text-[#088491] dark:text-[#22D3EE] font-bold">
-              Pendaftaran Akun INTERN
+              {staffordAuthorizeUrl ? "GSI Unified SSO (Phase 4)" : "Pendaftaran Akun INTERN"}
             </p>
             <h2 className="font-heading mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-              Daftar ke PRESTON
+              {staffordAuthorizeUrl ? "Sign-Up Tidak Tersedia" : "Daftar ke PRESTON"}
             </h2>
             <p className="mt-1 text-sm font-medium text-[#334155] dark:text-[#CBD5E1]">
-              Akun internal HRD/Mentor dibuat oleh Administrator IT.
+              {staffordAuthorizeUrl
+                ? "Pendaftaran mandiri dinonaktifkan. Akun dikelola terpusat melalui STAFFORD."
+                : "Akun internal HRD/Mentor dibuat oleh Administrator IT."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {staffordAuthorizeUrl ? (
+            <div className="space-y-4">
+              <div className="rounded-[15px] border border-[#4338CA]/30 bg-[#EEF2FF] dark:bg-[#1E1B4B]/60 p-4 text-xs text-[#312E81] dark:text-[#E0E7FF] leading-relaxed">
+                Pada Phase 4 ekosistem PT GSI, seluruh akun, kata sandi, dan peran
+                (RBAC) dikelola terpusat oleh STAFFORD. Silakan masuk menggunakan
+                akun STAFFORD yang telah diterbitkan oleh Administrator IT / HC.
+              </div>
+              <a
+                href={staffordAuthorizeUrl}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[15px] bg-[#4338CA] px-5 text-[13px] font-bold text-white hover:bg-[#3730A3] active:scale-[0.98] transition"
+              >
+                <KeyRound className="w-4 h-4" strokeWidth={1.75} />
+                <span>Login melalui STAFFORD (GSI Single Sign-On)</span>
+              </a>
+              <p className="text-center text-xs font-medium text-[#334155] dark:text-[#CBD5E1]">
+                Atau kembali ke{" "}
+                <Link
+                  href="/login"
+                  className="font-bold text-[#088491] dark:text-[#22D3EE] hover:underline"
+                >
+                  halaman masuk PRESTON
+                </Link>
+              </p>
+            </div>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="fullName"
@@ -216,6 +260,8 @@ export default function RegisterPage() {
               Masuk di sini
             </Link>
           </p>
+            </>
+          )}
         </div>
       </section>
     </main>

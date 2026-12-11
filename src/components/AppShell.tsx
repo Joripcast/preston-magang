@@ -9,6 +9,7 @@ import {
   BarChart3,
   ChevronRight,
   FileSignature,
+  FileSpreadsheet,
   FileText,
   Home,
   KanbanSquare,
@@ -62,6 +63,8 @@ function NavIcon({ name }: { name: NavIconName }) {
       return <FileText className={cls} strokeWidth={1.85} />;
     case "admin":
       return <Shield className={cls} strokeWidth={1.85} />;
+    case "export":
+      return <FileSpreadsheet className={cls} strokeWidth={1.85} />;
   }
 }
 

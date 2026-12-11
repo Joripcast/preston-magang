@@ -79,6 +79,7 @@ export default function LoginPage() {
                 width={144}
                 height={36}
                 priority
+                unoptimized
                 className="h-9 w-auto object-contain brightness-150"
               />
             </Link>
@@ -131,7 +132,7 @@ export default function LoginPage() {
               &larr; Kembali ke Beranda
             </Link>
           </div>
-          <div className="mb-7">
+          <div className="mb-6">
             <p className="text-xs font-mono-code uppercase tracking-wider text-[#088491] dark:text-[#22D3EE] font-bold">
               Portal Masuk Terotorisasi
             </p>
@@ -139,9 +140,31 @@ export default function LoginPage() {
               Masuk ke PRESTON
             </h2>
             <p className="mt-1 text-sm font-medium text-[#334155] dark:text-[#CBD5E1]">
-              Gunakan akun korporat GSI atau akun pemagang Anda.
+              {staffordAuthorizeUrl
+                ? "Gunakan Single Sign-On STAFFORD untuk akses terpadu seluruh aplikasi GSI."
+                : "Gunakan akun korporat GSI atau akun pemagang Anda."}
             </p>
           </div>
+
+          {staffordAuthorizeUrl ? (
+            <div className="mb-5 rounded-[15px] border border-[#4338CA]/30 bg-[#EEF2FF] dark:bg-[#1E1B4B]/60 p-4 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#4338CA] dark:text-[#A5B4FC]">
+                <KeyRound className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                <span>GSI Unified SSO Aktif (Phase 4)</span>
+              </div>
+              <p className="text-xs text-[#312E81] dark:text-[#E0E7FF] leading-relaxed">
+                Akun korporat dan pemagang dikelola terpusat melalui STAFFORD.
+                Pendaftaran mandiri (Sign-Up) dinonaktifkan pada fase ini.
+              </p>
+              <a
+                href={staffordAuthorizeUrl}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[15px] bg-[#4338CA] px-5 text-[13px] font-bold text-white hover:bg-[#3730A3] active:scale-[0.98] transition"
+              >
+                <KeyRound className="w-4 h-4" strokeWidth={1.75} />
+                <span>Login melalui STAFFORD (GSI Single Sign-On)</span>
+              </a>
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="flex flex-col gap-2">
@@ -201,27 +224,19 @@ export default function LoginPage() {
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
               ) : null}
             </button>
-
-            {staffordAuthorizeUrl ? (
-              <a
-                href={staffordAuthorizeUrl}
-                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-[15px] bg-[#4338CA] px-5 text-[13px] font-bold text-white hover:bg-[#3730A3] active:scale-[0.98] transition"
-              >
-                <KeyRound className="w-4 h-4" strokeWidth={1.75} />
-                <span>Masuk dengan STAFFORD (GSI Single Sign-On)</span>
-              </a>
-            ) : null}
           </form>
 
-          <p className="mt-6 text-center text-xs font-medium text-[#334155] dark:text-[#CBD5E1]">
-            Kandidat / Pemagang baru?{" "}
-            <Link
-              href="/register"
-              className="font-bold text-[#088491] dark:text-[#22D3EE] hover:underline"
-            >
-              Daftar akun pemagang
-            </Link>
-          </p>
+          {!staffordAuthorizeUrl ? (
+            <p className="mt-6 text-center text-xs font-medium text-[#334155] dark:text-[#CBD5E1]">
+              Kandidat / Pemagang baru?{" "}
+              <Link
+                href="/register"
+                className="font-bold text-[#088491] dark:text-[#22D3EE] hover:underline"
+              >
+                Daftar akun pemagang
+              </Link>
+            </p>
+          ) : null}
 
           {process.env.NODE_ENV !== "production" ||
           process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true" ? (
