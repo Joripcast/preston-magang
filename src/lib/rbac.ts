@@ -165,8 +165,8 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
   },
   {
     href: "/archives",
-    label: "Arsip Pengetahuan",
-    subtitle: "Repositori Riset & Laporan",
+    label: "Knowledge Transfer",
+    subtitle: "Terhubung ke DERBY Vault",
     roles: ["HRD", "HR_MANAGER", "BOD", "MENTOR", "EMPLOYEE", "ADMIN"],
     icon: "ol",
   },

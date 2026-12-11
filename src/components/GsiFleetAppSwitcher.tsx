@@ -45,12 +45,13 @@ const FLEET_APPS: FleetAppMeta[] = [
 ];
 
 export async function launchFleetSso(
-  target: "RAHMA" | "PRESTON" | "DERBY"
+  target: "RAHMA" | "PRESTON" | "DERBY",
+  nextPath?: string
 ): Promise<void> {
   const res = await fetch("/api/auth/sso-handoff", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ target }),
+    body: JSON.stringify({ target, ...(nextPath ? { nextPath } : {}) }),
   });
   const json = await res.json();
   if (!res.ok || !json?.success || !json.data?.url) {

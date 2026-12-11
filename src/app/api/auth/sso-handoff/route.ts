@@ -16,6 +16,7 @@ import { prisma } from "@/server/db/prisma";
 const handoffSchema = z.object({
   target: z.enum(["RAHMA", "DERBY", "PRESTON"]).optional(),
   targetApp: z.enum(["RAHMA", "DERBY", "PRESTON"]).optional(),
+  nextPath: z.string().max(200).optional(),
 });
 
 export async function POST(req: Request) {
@@ -65,7 +66,15 @@ export async function POST(req: Request) {
           ? getDerbyBaseUrl()
           : "";
 
-    const url = `${baseUrl}/api/auth/sso-consume?token=${encodeURIComponent(token)}`;
+    const rawNext = parsed.success ? parsed.data.nextPath?.trim() : undefined;
+    const safeNext =
+      rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+        ? rawNext
+        : undefined;
+
+    const url = `${baseUrl}/api/auth/sso-consume?token=${encodeURIComponent(token)}${
+      safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""
+    }`;
     return ok({
       target,
       url,

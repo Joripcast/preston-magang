@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { created, fail, handleApiError, ok } from "@/lib/api-response";
+import { listDerbyKnowledgeTransfers } from "@/lib/derby-bridge-client";
 import { requireAuth } from "@/server/auth/guard";
 import { prisma } from "@/server/db/prisma";
 
@@ -14,12 +15,17 @@ export async function GET(req: Request) {
     await requireAuth(req, [
       "HRD",
       "HR_MANAGER",
+      "BOD",
       "MENTOR",
       "EMPLOYEE",
       "ADMIN",
     ]);
 
-    const [internArchives, customArchives] = await Promise.all([
+    const url = new URL(req.url);
+    const q = url.searchParams.get("q")?.trim() || undefined;
+    const docType = url.searchParams.get("docType")?.trim() || undefined;
+
+    const [internArchives, customArchives, derbyKnowledge] = await Promise.all([
       prisma.intern.findMany({
         where: { finalArchiveUrl: { not: null } },
         orderBy: { updatedAt: "desc" },
@@ -35,11 +41,13 @@ export async function GET(req: Request) {
           creator: { select: { fullName: true, role: true } },
         },
       }),
+      listDerbyKnowledgeTransfers({ q, docType }),
     ]);
 
     return ok({
       internArchives,
       customArchives,
+      derbyKnowledge,
     });
   } catch (err) {
     return handleApiError(err);

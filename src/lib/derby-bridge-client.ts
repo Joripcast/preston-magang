@@ -175,3 +175,48 @@ export async function fetchDerbyInternReadiness(params: {
     updatedAt: resp.data.updatedAt ? String(resp.data.updatedAt) : null,
   };
 }
+
+export interface DerbyKnowledgeTransferCitation {
+  id: string;
+  title: string;
+  summary: string;
+  contentMd: string;
+  docType: string;
+  status: string;
+  cohortTrack: string | null;
+  cohortBatch: string | null;
+  divisionCode: string | null;
+  tags: string[];
+  externalUrl: string | null;
+  upvotes: number;
+  createdAt: string;
+  updatedAt: string;
+  author: { name: string; email: string } | null;
+  verifiedBy: { name: string } | null;
+}
+
+export async function listDerbyKnowledgeTransfers(params?: {
+  q?: string;
+  docType?: string;
+  status?: string;
+}): Promise<{ available: boolean; items: DerbyKnowledgeTransferCitation[] }> {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.set("q", params.q);
+  if (params?.docType) sp.set("docType", params.docType);
+  if (params?.status) sp.set("status", params.status);
+
+  const queryStr = sp.toString();
+  const resp = await fetchFromDerby<{ items?: DerbyKnowledgeTransferCitation[] }>(
+    `/api/v1/bridge/knowledge-transfers${queryStr ? `?${queryStr}` : ""}`
+  );
+
+  if (!resp.available || !resp.data) {
+    return { available: false, items: [] };
+  }
+
+  const rawItems = Array.isArray(resp.data.items) ? resp.data.items : [];
+  return {
+    available: true,
+    items: rawItems,
+  };
+}
