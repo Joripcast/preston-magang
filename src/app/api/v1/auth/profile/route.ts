@@ -39,6 +39,13 @@ const profilePatchSchema = z.object({
 
 export async function PATCH(req: Request) {
   try {
+    if (isPhase4Enabled()) {
+      return fail(
+        "FORBIDDEN",
+        "Perubahan profil, avatar, email & kata sandi dikelola terpusat di STAFFORD pada Phase 4.",
+        403
+      );
+    }
     const authUser = await requireAuth(req);
     const body = await req.json().catch(() => null);
     const parsed = profilePatchSchema.safeParse(body);

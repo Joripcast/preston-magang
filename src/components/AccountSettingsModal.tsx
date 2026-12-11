@@ -120,7 +120,21 @@ export function AccountSettingsModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [phase4Enabled, setPhase4Enabled] = useState(false);
+  const [staffordBaseUrl, setStaffordBaseUrl] = useState("http://localhost:3002");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/auth/config")
+      .then((r) => r.json())
+      .then((json: { phase4Enabled?: boolean; staffordBaseUrl?: string }) => {
+        if (json?.phase4Enabled) {
+          setPhase4Enabled(true);
+          if (json.staffordBaseUrl) setStaffordBaseUrl(json.staffordBaseUrl);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -438,6 +452,25 @@ export function AccountSettingsModal({
                   </div>
                 </div>
 
+                {phase4Enabled ? (
+                  <div className="rounded-[16px] border border-[#4338CA]/30 bg-[#EEF2FF] dark:bg-[#1E1B4B]/50 p-4 space-y-2.5">
+                    <div className="text-sm font-bold text-[#4338CA] dark:text-[#A5B4FC]">
+                      Identitas Dikelola Terpusat di STAFFORD (Phase 4)
+                    </div>
+                    <p className="text-xs text-[#334155] dark:text-[#CBD5E1]">
+                      Perubahan foto avatar, nama lengkap, dan NRP dilakukan melalui portal STAFFORD agar otomatis tersinkron ke PRESTON, RAHMA, dan DERBY.
+                    </p>
+                    <a
+                      href={staffordBaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-[12px] bg-[#4338CA] px-4 py-2 text-xs font-bold text-white"
+                    >
+                      Kelola Profil &amp; Avatar di STAFFORD
+                    </a>
+                  </div>
+                ) : (
+                <>
                 {/* Avatar Upload Controls */}
                 <div className="space-y-2.5">
                   <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -511,6 +544,8 @@ export function AccountSettingsModal({
                     </button>
                   </div>
                 </form>
+                </>
+                )}
 
                 <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-[16px] p-4 space-y-1">
                   <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -525,6 +560,24 @@ export function AccountSettingsModal({
             ) : null}
 
             {tab === "security" ? (
+              phase4Enabled ? (
+                <div className="rounded-[16px] border border-[#4338CA]/30 bg-[#EEF2FF] dark:bg-[#1E1B4B]/50 p-5 space-y-3">
+                  <div className="text-sm font-bold text-[#4338CA] dark:text-[#A5B4FC]">
+                    Keamanan Akun Dikelola Terpusat di STAFFORD (Phase 4)
+                  </div>
+                  <p className="text-xs text-[#334155] dark:text-[#CBD5E1]">
+                    Perubahan email korporat dan kata sandi dilakukan melalui STAFFORD agar berlaku serentak di seluruh aplikasi GSI.
+                  </p>
+                  <a
+                    href={`${staffordBaseUrl}/security`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-[12px] bg-[#4338CA] px-4 py-2 text-xs font-bold text-white"
+                  >
+                    Buka Pengaturan Keamanan STAFFORD
+                  </a>
+                </div>
+              ) : (
               <form onSubmit={handleSecuritySubmit} className="space-y-4">
                 <div className="space-y-1">
                   <h3 className="font-heading text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -598,6 +651,7 @@ export function AccountSettingsModal({
                   </button>
                 </div>
               </form>
+              )
             ) : null}
 
             {tab === "appearance" ? (

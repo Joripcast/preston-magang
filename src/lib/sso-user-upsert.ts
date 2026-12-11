@@ -23,9 +23,11 @@ export async function upsertPrestonUserFromSsoClaims(claims: PrestonSsoClaims) {
     return { inactive: true as const, user: null };
   }
 
-  const tokenCanonical = claims.canonical_role ?? existing?.canonicalRole ?? "DIV_STAFF";
+  const tokenCanonical = claims.canonical_role ?? existing?.canonicalRole ?? null;
   const tokenDivision = normalizeDivisionCode(claims.division_code ?? existing?.divisionCode);
-  const mappedRole = mapCanonicalToPrestonRole(tokenCanonical, existing?.role ?? null);
+  const mappedRole = claims.canonical_role
+    ? mapCanonicalToPrestonRole(claims.canonical_role, existing?.role ?? null)
+    : (existing?.role ?? "EMPLOYEE");
   const nextName =
     claims.fullName?.trim() || existing?.fullName || email.split("@")[0] || "User";
   const nextNrp =
