@@ -10,10 +10,9 @@ import { verifySsoHandoffToken } from "@/lib/bridge";
 import { getRoleHomePath } from "@/lib/rbac";
 import {
   isPhase4Enabled,
-  mapCanonicalToPrestonRole,
-  normalizeDivisionCode,
   type CanonicalRoleValue,
 } from "@/lib/canonical-rbac";
+import { upsertPrestonUserFromSsoClaims } from "@/lib/sso-user-upsert";
 
 export async function GET(req: Request) {
   if (!isPhase4Enabled()) {
@@ -97,10 +96,16 @@ export async function GET(req: Request) {
     },
   });
 
-  const email = verified.claims.email.toLowerCase();
-  let user = await prisma.user.findUnique({ where: { email } });
+  const upserted = await upsertPrestonUserFromSsoClaims({
+    email: verified.claims.email,
+    fullName: verified.claims.full_name as string | undefined,
+    nrp: (verified.claims.nrp as string | null | undefined) ?? null,
+    avatarUrl: (verified.claims.avatar_url as string | null | undefined) ?? null,
+    canonical_role: verified.claims.canonical_role as CanonicalRoleValue | undefined,
+    division_code: verified.claims.division_code,
+  });
 
-  if (!user || !user.isActive) {
+  if (upserted.inactive || !upserted.user) {
     return NextResponse.json(
       {
         success: false,
@@ -112,29 +117,7 @@ export async function GET(req: Request) {
       { status: 401 }
     );
   }
-
-  // Sync canonical role & division code from SSO claims if provided
-  const tokenCanonical = verified.claims.canonical_role as
-    | CanonicalRoleValue
-    | undefined;
-  const tokenDivision = normalizeDivisionCode(verified.claims.division_code);
-  if (tokenCanonical) {
-    const mappedRole = mapCanonicalToPrestonRole(tokenCanonical, user.role);
-    if (
-      user.role !== mappedRole ||
-      user.canonicalRole !== tokenCanonical ||
-      user.divisionCode !== tokenDivision
-    ) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: mappedRole,
-          canonicalRole: tokenCanonical,
-          divisionCode: tokenDivision,
-        },
-      });
-    }
-  }
+  const user = upserted.user;
 
   const jwt = await signAuthToken({
     sub: user.id,

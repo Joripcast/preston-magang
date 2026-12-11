@@ -15,10 +15,9 @@ import {
 import { getRoleHomePath } from "@/lib/rbac";
 import {
   isPhase4Enabled,
-  mapCanonicalToPrestonRole,
-  normalizeDivisionCode,
   type CanonicalRoleValue,
 } from "@/lib/canonical-rbac";
+import { upsertPrestonUserFromSsoClaims } from "@/lib/sso-user-upsert";
 
 export async function GET(req: Request) {
   if (!isPhase4Enabled()) {
@@ -48,6 +47,9 @@ export async function GET(req: Request) {
 
   let claims: {
     email: string;
+    fullName?: string | null;
+    nrp?: string | null;
+    avatarUrl?: string | null;
     canonical_role?: CanonicalRoleValue;
     division_code?: string | null;
   } | null = null;
@@ -79,6 +81,9 @@ export async function GET(req: Request) {
           data?: {
             user?: {
               email?: string;
+              fullName?: string | null;
+              nrp?: string | null;
+              avatarUrl?: string | null;
               canonicalRole?: CanonicalRoleValue;
               divisionCode?: string | null;
             };
@@ -87,6 +92,9 @@ export async function GET(req: Request) {
         if (exJson?.success && exJson?.data?.user?.email) {
           claims = {
             email: exJson.data.user.email,
+            fullName: exJson.data.user.fullName,
+            nrp: exJson.data.user.nrp ?? null,
+            avatarUrl: exJson.data.user.avatarUrl ?? null,
             canonical_role: exJson.data.user.canonicalRole,
             division_code: exJson.data.user.divisionCode,
           };
@@ -165,6 +173,9 @@ export async function GET(req: Request) {
     });
     claims = {
       email: verified.claims.email,
+      fullName: verified.claims.full_name as string | undefined,
+      nrp: (verified.claims.nrp as string | null | undefined) ?? null,
+      avatarUrl: (verified.claims.avatar_url as string | null | undefined) ?? null,
       canonical_role: verified.claims.canonical_role as
         | CanonicalRoleValue
         | undefined,
@@ -172,9 +183,8 @@ export async function GET(req: Request) {
     };
   }
 
-  const email = claims.email.toLowerCase();
-  let user = await prisma.user.findUnique({ where: { email } });
-  if (!user || !user.isActive) {
+  const upserted = await upsertPrestonUserFromSsoClaims(claims);
+  if (upserted.inactive || !upserted.user) {
     return NextResponse.json(
       {
         success: false,
@@ -186,26 +196,7 @@ export async function GET(req: Request) {
       { status: 401 }
     );
   }
-
-  const tokenCanonical = claims.canonical_role;
-  const tokenDivision = normalizeDivisionCode(claims.division_code);
-  if (tokenCanonical) {
-    const mappedRole = mapCanonicalToPrestonRole(tokenCanonical, user.role);
-    if (
-      user.role !== mappedRole ||
-      user.canonicalRole !== tokenCanonical ||
-      user.divisionCode !== tokenDivision
-    ) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: mappedRole,
-          canonicalRole: tokenCanonical,
-          divisionCode: tokenDivision,
-        },
-      });
-    }
-  }
+  const user = upserted.user;
 
   const jwt = await signAuthToken({
     sub: user.id,

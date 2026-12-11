@@ -31,6 +31,7 @@ export async function POST(req: Request) {
       user?: {
         email?: string;
         fullName?: string;
+        nrp?: string | null;
         passwordHash?: string;
         pwdSig?: string;
         canonicalRole?: CanonicalRoleValue;
@@ -126,6 +127,7 @@ export async function POST(req: Request) {
             ...(userPayload.fullName?.trim()
               ? { fullName: userPayload.fullName.trim() }
               : {}),
+            ...(userPayload.nrp !== undefined ? { nrp: userPayload.nrp || null } : {}),
             role: localRole,
             canonicalRole,
             divisionCode,
@@ -144,6 +146,7 @@ export async function POST(req: Request) {
           data: {
             email,
             fullName: userPayload.fullName?.trim() || email.split("@")[0],
+            nrp: userPayload.nrp ?? null,
             passwordHash: nextHash,
             pwdSig: nextPwdSig,
             role: localRole,

@@ -176,6 +176,9 @@ export interface SsoHandoffClaims {
   canonical_role?: string;
   division_code?: string | null;
   fullName: string;
+  full_name?: string;
+  nrp?: string | null;
+  avatar_url?: string | null;
   source: string;
   target: "RAHMA" | "PRESTON" | "DERBY";
   target_app?: "RAHMA" | "PRESTON" | "DERBY";
