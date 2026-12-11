@@ -151,7 +151,7 @@ export function GsiFleetAppSwitcher({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === "g") {
+      if (e.altKey && e.shiftKey && e.key.toLowerCase() === "g") {
         e.preventDefault();
         setOpen((prev) => !prev);
       } else if (e.key === "Escape") {
@@ -205,7 +205,7 @@ export function GsiFleetAppSwitcher({
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="GSI Fleet App Switcher (Alt+G)"
+        title="GSI Fleet App Switcher (Alt+Shift+G)"
         className="btn-tactile w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-[14px] bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#CBD5E1] dark:border-[#334155] hover:border-[#0A7B83] dark:hover:border-[#22D3EE] text-[12px] text-[#0F172A] dark:text-[#F8FAFC] transition cursor-pointer"
       >
         <span className="inline-flex items-center gap-2 font-bold truncate">
@@ -213,7 +213,7 @@ export function GsiFleetAppSwitcher({
           <span>GSI Fleet</span>
         </span>
         <kbd className="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-white dark:bg-[#0F172A] border border-[#CBD5E1] dark:border-[#475569] text-[#64748B] dark:text-[#94A3B8]">
-          Alt+G
+          Alt+Shift+G
         </kbd>
       </button>
 

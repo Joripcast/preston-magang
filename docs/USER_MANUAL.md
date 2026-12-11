@@ -29,7 +29,7 @@ Daftar lengkap akun pengujian lokal tersedia di [docs/DUMMY_ACCOUNTS.md](DUMMY_A
 3. **Signup / Pembuatan Akun Baru:**
    - Akun baru dapat dibuat melalui halaman `/register`, otomatis saat kandidat diputuskan `DITERIMA` oleh `HRD` pada `/candidates`, atau disinkronkan otomatis dari **STAFFORD Role Directory** (`:3002/directory`) melalui `/api/v1/bridge/identity-sync`.
 4. **App Switcher & Global Logout:**
-   - Tekan `Alt+G` (atau `Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta gunakan **Keluar Global** untuk mencabut sesi di seluruh aplikasi.
+   - Tekan `Alt+Shift+G` (atau `Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta gunakan **Keluar Global** untuk mencabut sesi di seluruh aplikasi.
 
 ---
 

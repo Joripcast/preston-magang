@@ -429,7 +429,7 @@ const ManualDocument = () => (
           Akun baru dapat dibuat melalui /register (terkunci ke peran INTERN), otomatis saat kandidat diputuskan DITERIMA pada /candidates, atau disinkronkan otomatis dari STAFFORD Role Directory (:3002/directory) melalui /api/v1/bridge/identity-sync.
         </Bullet>
         <Bullet lead="GSI Fleet App Switcher &amp; Global Logout">
-          Tekan Alt+G (atau Ctrl+K) untuk berpindah ke RAHMA (:3456), DERBY (:3001), atau STAFFORD (:3002) tanpa login ulang, serta gunakan Keluar Global untuk mencabut sesi serentak.
+          Tekan Alt+Shift+G (atau Ctrl+K) untuk berpindah ke RAHMA (:3456), DERBY (:3001), atau STAFFORD (:3002) tanpa login ulang, serta gunakan Keluar Global untuk mencabut sesi serentak.
         </Bullet>
       </View>
 

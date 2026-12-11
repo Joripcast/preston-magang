@@ -92,7 +92,7 @@ Buka `http://localhost:3000` untuk Homepage Interaktif atau `http://localhost:30
    - **Otomatis dari Rekrutmen:** Saat `HRD` menetapkan kandidat berstatus `DITERIMA` di `/candidates`, akun `INTERN` otomatis dibuat.
    - **Sinkronisasi Terpusat:** Akun yang dibuat/diubah di **STAFFORD Role Directory** (`:3002/directory`) otomatis disinkronkan ke PRESTON via `POST /api/v1/bridge/identity-sync`.
 4. **GSI Fleet App Switcher & Global Logout:**
-   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta opsi **Keluar Global** (`POST /api/auth/logout?global=1`).
+   - Gunakan tombol **GSI Fleet App Switcher** (`Alt+Shift+G`) atau *Command Palette* (`Ctrl+K` / `⌘K`) untuk berpindah ke **RAHMA**, **DERBY**, atau **STAFFORD** tanpa login ulang, serta opsi **Keluar Global** (`POST /api/auth/logout?global=1`).
 
 ---
 
