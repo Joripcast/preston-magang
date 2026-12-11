@@ -461,7 +461,7 @@ export function AccountSettingsModal({
                       Perubahan foto avatar, nama lengkap, dan NRP dilakukan melalui portal STAFFORD agar otomatis tersinkron ke PRESTON, RAHMA, dan DERBY.
                     </p>
                     <a
-                      href={staffordBaseUrl}
+                      href={`${staffordBaseUrl}/profile`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-[12px] bg-[#4338CA] px-4 py-2 text-xs font-bold text-white"
