@@ -40,7 +40,7 @@ const FLEET_APPS: FleetAppMeta[] = [
     id: "DERBY",
     name: "DERBY",
     tagline: "Knowledge & Handover Vault",
-    accentHex: "#D97706",
+    accentHex: "#D9810D",
   },
 ];
 
@@ -271,7 +271,7 @@ export function GsiFleetAppSwitcher({
                             ? "bg-[#16A34A]"
                             : status === "checking"
                               ? "bg-[#94A3B8]"
-                              : "bg-[#D97706]"
+                              : "bg-[#D9810D]"
                         }`}
                       />
                     </div>
