@@ -74,7 +74,7 @@ export default function LoginPage() {
           <div className="mb-6">
             <Link href="/" title="Ke Beranda PRESTON" className="inline-block hover:opacity-85 transition">
               <Image
-                src="/images/preston-logo.png"
+                src="/images/preston-logo.svg"
                 alt="Preston"
                 width={144}
                 height={36}

@@ -243,7 +243,7 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center shrink-0">
             <Image
-              src="/images/preston-logo.png"
+              src="/images/preston-logo.svg"
               alt="Preston"
               width={112}
               height={28}
@@ -381,7 +381,7 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
           <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <Image
-                src="/images/preston-logo.png"
+                src="/images/preston-logo.svg"
                 alt="Preston"
                 width={80}
                 height={20}
@@ -1309,7 +1309,7 @@ export function PrestonHomepage({ initialUser }: { initialUser: InitialUser | nu
           <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-10">
             <div className="md:col-span-4 space-y-4">
               <Image
-                src="/images/preston-logo.png"
+                src="/images/preston-logo.svg"
                 alt="Preston"
                 width={112}
                 height={28}

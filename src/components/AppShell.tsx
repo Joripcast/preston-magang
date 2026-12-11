@@ -304,7 +304,7 @@ export function AppShell({
         <div className="flex items-center gap-2.5">
           <Link href="/" title="Ke Beranda PRESTON" className="flex items-center">
             <Image
-              src="/images/preston-logo.png"
+              src="/images/preston-logo.svg"
               alt="Preston"
               width={96}
               height={24}
@@ -345,7 +345,7 @@ export function AppShell({
               className="flex flex-col gap-1 group"
             >
               <Image
-                src="/images/preston-logo.png"
+                src="/images/preston-logo.svg"
                 alt="Preston"
                 width={112}
                 height={28}
