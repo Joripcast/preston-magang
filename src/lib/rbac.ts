@@ -1,6 +1,7 @@
 export const USER_ROLES = [
   "HRD",
   "HR_MANAGER",
+  "BOD",
   "MENTOR",
   "EMPLOYEE",
   "INTERN",
@@ -56,7 +57,7 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
   },
   HR_MANAGER: {
     role: "HR_MANAGER",
-    label: "Head HC",
+    label: "Head Dept / HC",
     homePath: "/analytics",
     demoEmail: "head.hc@gsi.co.id",
     demoDesc: "Approval Dokumen & Analitik",
@@ -68,6 +69,16 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
       "Analitik HC",
       "Kanban & Tugas",
     ],
+  },
+  BOD: {
+    role: "BOD",
+    label: "BOD (Direksi)",
+    homePath: "/analytics",
+    demoEmail: "darmawan.bod@gsi.co.id",
+    demoDesc: "Monitoring Eksekutif & Analitik",
+    summary:
+      "Memantau analitik eksekutif, early warning kontrak, dan progres arsip pengetahuan lintas departemen.",
+    modules: ["Analitik HC", "Arsip Pengetahuan", "Kanban & Tugas"],
   },
   MENTOR: {
     role: "MENTOR",
@@ -141,21 +152,21 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
     href: "/analytics",
     label: "Analitik HC",
     subtitle: "SLA, Rasio & Early Warning",
-    roles: ["HRD", "HR_MANAGER"],
+    roles: ["HRD", "HR_MANAGER", "BOD"],
     icon: "analytics",
   },
   {
     href: "/tasks",
     label: "Kanban & Tugas",
     subtitle: "Oper Balok & Delegasi Ad-Hoc",
-    roles: ["HRD", "HR_MANAGER", "MENTOR", "INTERN", "EMPLOYEE", "ADMIN"],
+    roles: ["HRD", "HR_MANAGER", "BOD", "MENTOR", "INTERN", "EMPLOYEE", "ADMIN"],
     icon: "kanban",
   },
   {
     href: "/archives",
     label: "Arsip Pengetahuan",
     subtitle: "Repositori Riset & Laporan",
-    roles: ["HRD", "HR_MANAGER", "MENTOR", "EMPLOYEE", "ADMIN"],
+    roles: ["HRD", "HR_MANAGER", "BOD", "MENTOR", "EMPLOYEE", "ADMIN"],
     icon: "ol",
   },
   {

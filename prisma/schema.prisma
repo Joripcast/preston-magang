@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   HRD
   HR_MANAGER
+  BOD
   MENTOR
   INTERN
   EMPLOYEE
@@ -26,10 +27,16 @@ enum CanonicalRole {
 }
 
 enum DivisionCode {
+  DS
+  FAT
+  HCGA
+  MKT
+  MS
+  PS
+  SCS
   OPS
   COM
   FIN
-  HCGA
   ITDT
 }
 

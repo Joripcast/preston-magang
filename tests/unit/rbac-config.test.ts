@@ -10,15 +10,16 @@ import {
 } from "@/lib/rbac";
 
 describe("Centralized RBAC configuration", () => {
-  it("defines unique demo emails and home paths for all 6 roles", () => {
-    expect(USER_ROLES).toHaveLength(6);
-    expect(ROLE_LIST).toHaveLength(6);
+  it("defines unique demo emails and home paths for all 7 roles", () => {
+    expect(USER_ROLES).toHaveLength(7);
+    expect(ROLE_LIST).toHaveLength(7);
 
     const emails = ROLE_LIST.map((r) => r.demoEmail);
-    expect(new Set(emails).size).toBe(6);
+    expect(new Set(emails).size).toBe(7);
 
     expect(ROLE_DEFINITIONS.HRD.homePath).toBe("/candidates");
     expect(ROLE_DEFINITIONS.HR_MANAGER.homePath).toBe("/analytics");
+    expect(ROLE_DEFINITIONS.BOD.homePath).toBe("/analytics");
     expect(ROLE_DEFINITIONS.MENTOR.homePath).toBe("/mentor");
     expect(ROLE_DEFINITIONS.EMPLOYEE.homePath).toBe("/tasks");
     expect(ROLE_DEFINITIONS.INTERN.homePath).toBe("/intern");

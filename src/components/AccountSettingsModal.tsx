@@ -33,7 +33,9 @@ type SettingsTab = "profile" | "security" | "appearance" | "preferences" | "abou
 const RBAC_SUMMARY: Record<string, string> = {
   HRD: "Akses penuh: Input kandidat & keputusan interview, buat & verifikasi tanda tangan Offering Letter/Kontrak, Analitik HC, serta seluruh papan tugas & warna HEX.",
   HR_MANAGER:
-    "Akses penuh: Menyetujui & mengunci Offering Letter/Kontrak final, melihat Dashboard Analitik Eksekutif, dan mengawasi beban kerja tim.",
+    "Akses Head Dept / HC: Menyetujui & mengunci Offering Letter/Kontrak final, melihat Dashboard Analitik Eksekutif, dan mengawasi beban kerja tim.",
+  BOD:
+    "Akses Direksi (BOD): Memantau analitik eksekutif, early warning kontrak, dan progres arsip pengetahuan.",
   MENTOR:
     "Akses Mentor: Memantau pemagang binaan, mengisi tautan arsip pengetahuan, mengatur warna tugas, serta menyetujui/menolak permintaan tugas lintas divisi.",
   INTERN:

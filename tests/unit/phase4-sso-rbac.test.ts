@@ -30,16 +30,17 @@ describe("Phase 4 Unified SSO, Dual-Hash & Canonical RBAC (PRESTON)", () => {
 
   it("maps canonical roles to PRESTON and Fleet roles accurately", () => {
     expect(mapCanonicalToPrestonRole("SYSTEM_ADMIN")).toBe("ADMIN");
-    expect(mapCanonicalToPrestonRole("EXECUTIVE_BOD")).toBe("HR_MANAGER");
-    expect(mapCanonicalToPrestonRole("HC_OFFICER")).toBe("HRD");
-    expect(mapCanonicalToPrestonRole("HC_OFFICER", "HR_MANAGER")).toBe("HR_MANAGER");
+    expect(mapCanonicalToPrestonRole("EXECUTIVE_BOD")).toBe("BOD");
+    expect(mapCanonicalToPrestonRole("HC_OFFICER")).toBe("HR_MANAGER");
+    expect(mapCanonicalToPrestonRole("HC_OFFICER", "HRD")).toBe("HRD");
     expect(mapCanonicalToPrestonRole("DIVISION_MENTOR")).toBe("MENTOR");
     expect(mapCanonicalToPrestonRole("DIV_STAFF")).toBe("EMPLOYEE");
     expect(mapCanonicalToPrestonRole("INTERN")).toBe("INTERN");
 
     expect(mapPrestonRoleToCanonical("ADMIN")).toBe("SYSTEM_ADMIN");
+    expect(mapPrestonRoleToCanonical("BOD")).toBe("EXECUTIVE_BOD");
     expect(getFleetRolesForCanonical("SYSTEM_ADMIN")).toEqual({
-      RAHMA: "CPMD_ADMIN",
+      RAHMA: "SUPER_ADMIN",
       PRESTON: "ADMIN",
       DERBY: "SUPER_ADMIN",
     });
